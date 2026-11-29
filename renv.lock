@@ -3419,11 +3419,11 @@
     },
     "peekbankr": {
       "Package": "peekbankr",
-      "Version": "0.12.0",
+      "Version": "1.2.1",
       "Source": "GitHub",
       "Type": "Package",
       "Title": "Accessing and Working with Peekbank Data",
-      "Authors@R": "c( person(\"Mika\", \"Braginsky\", email = \"mika.br@gmail.com\", role = c(\"aut\", \"cre\")), person(\"Kyle\", \"MacDonald\", email = \"kylem412@gmail.com\", role = \"aut\"), person(\"Michael\", \"Frank\", email = \"mcfrank@stanford.edu\", role = \"aut\"), person(\"Linger\", \"Xu\", email = \"lingertxu@gmail.com\", role = c(\"aut\")), person(\"Adrian\", \"Steffan\", email = \"adrian.steffan@hotmail.com\", role = c(\"aut\")) )",
+      "Authors@R": "c( person(\"Mika\", \"Braginsky\", email = \"mika.br@gmail.com\", role = c(\"aut\", \"cre\")), person(\"Kyle\", \"MacDonald\", email = \"kylem412@gmail.com\", role = \"aut\"), person(\"Michael\", \"Frank\", email = \"mcfrank@stanford.edu\", role = \"aut\"), person(\"Linger\", \"Xu\", email = \"lingertxu@gmail.com\", role = c(\"aut\")), person(\"Adrian\", \"Steffan\", email = \"adrian.steffan@hotmail.de\", role = c(\"aut\")) )",
       "Description": "Collection of tools for working with peekbank, an open repository for developmental eye-tracking data.",
       "Depends": [
         "R (>= 4.1.0)"
@@ -3434,13 +3434,14 @@
       "Encoding": "UTF-8",
       "Imports": [
         "R6 (>= 2.5.0)",
+        "cli (>= 3.4.0)",
         "DBI (>= 1.1.0)",
         "dbplyr (>= 2.3.0)",
-        "dplyr (>= 1.0.4)",
+        "dplyr (>= 1.1.0)",
         "glue (>= 1.4.2)",
         "jsonlite (>= 1.7.2)",
         "magrittr (>= 2.0.1)",
-        "purrr (>= 0.3.4)",
+        "purrr (>= 1.0.0)",
         "rlang (>= 0.4.10)",
         "tidyr (>= 1.1.2)",
         "stringr (>= 1.5.1)",
@@ -3464,7 +3465,7 @@
       "RemoteUsername": "peekbank",
       "RemoteRepo": "peekbankr",
       "RemoteRef": "master",
-      "RemoteSha": "6feefa0220304f947b420252e50c4b88c597b91b"
+      "RemoteSha": "0013c2b40cb9df80f7de47669f6aa71ba0ca21ab"
     },
     "pillar": {
       "Package": "pillar",
