@@ -9,7 +9,7 @@ library(feather)
 
 
 source(here("helper_functions", "common.R"))
-source(here("helper_functions", "idless_draft.R")) # for digest.subject_aux_data
+source(here("helper_functions", "idless_import.R")) # for digest.subject_aux_data
 dataset_name <- "byers-heinlein_2017"
 read_path <- init(dataset_name)
 

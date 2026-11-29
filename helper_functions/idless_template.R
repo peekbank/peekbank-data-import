@@ -1,14 +1,14 @@
 ## 1. Initial Setup
 library(here)
 
-source(here("helper_functions", "idless_draft.R"))
+source(here("helper_functions", "idless_import.R"))
 source(here("helper_functions", "common.R"))
 dataset_name <- "DATASET_NAME"
 data_path <- init(dataset_name)
 
 ## 2. Creating the wide.table
 # Populate your wide table from the raw data here.
-# WIDE_TABLE_REQUIRED_COLS and WIDE_TABLE_OPTIONAL_COLS (idless_draft.R) list every column the digest reads.
+# WIDE_TABLE_REQUIRED_COLS and WIDE_TABLE_OPTIONAL_COLS (idless_import.R) list every column the digest reads.
 
 wide.table <- tibble(
   subject_id = NA,

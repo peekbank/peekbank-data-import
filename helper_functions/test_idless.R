@@ -7,7 +7,7 @@
 # IDs with natrual keys and compare those.
 #
 # The natural keys we use are the same we use in group_by() calls in digest.dataset()
-# (idless_draft.R) that feed into cur_group_id() for ID assignment:
+# (idless_import.R) that feed into cur_group_id() for ID assignment:
 #   subjects:        lab_subject_id
 #
 #   administrations: lab_subject_id + session_num

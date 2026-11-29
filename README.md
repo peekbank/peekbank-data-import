@@ -126,7 +126,7 @@ For subjects, `digest.subject_aux_data()` turns long format tables into the json
 
 For aux data the helper does not cover, you will have to manually populate the json strings for the aux data columns.
 
-The required shape for the aux data json objects can be found [here](https://docs.google.com/spreadsheets/d/1Z24n9vfrAmEk6_HpoTSh58LnkmSGmNJagguRpI1jwdo/edit?gid=556307379#gid=556307379). For reference, you can check other `import.R` scripts that imported aux data or `digest.subject_aux_data()` at the bottom of `idless_draft.R`.
+The required shape for the aux data json objects can be found [here](https://docs.google.com/spreadsheets/d/1Z24n9vfrAmEk6_HpoTSh58LnkmSGmNJagguRpI1jwdo/edit?gid=556307379#gid=556307379). For reference, you can check other `import.R` scripts that imported aux data or `digest.subject_aux_data()` at the bottom of `idless_import.R`.
 
 When joining data together, be mindful that the meanings of some fields have changed in the output, e.g. what you entered as `subject_id` is now called `lab_subject_id`, while the new `subject_id` refers to the internal IDs of the `peekbankr` format (the renamings were done for clarity on the digestion side).
 
@@ -229,6 +229,6 @@ peekbank-data-import
 └───helper_functions
     │   pipeline.R - code to run all import scripts
     │   common.R - helpers to ensure repo structure
-    │   idless_draft.R - functions to power idless importing
+    │   idless_import.R - functions to power idless importing
     │   redivis.R - download and upload helpers for Redivis
 ```
