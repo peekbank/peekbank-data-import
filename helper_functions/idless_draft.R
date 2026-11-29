@@ -5,6 +5,95 @@ library(here)
 
 source(here("helper_functions", "common.R"))
 
+# Columns of the wide.table that digest.dataset() reads
+WIDE_TABLE_REQUIRED_COLS <- c(
+  "subject_id",
+  "sex",
+  "native_language",
+  "age",
+  "age_units",
+  "t",
+  "full_phrase",
+  "full_phrase_language",
+  "point_of_disambiguation",
+  "target_side",
+  "condition",
+  "vanilla_trial",
+  "excluded",
+  "exclusion_reason",
+  "session_num", # to distinguish administrations
+  "sample_rate",
+  "tracker",
+  "coding_method",
+  "target_stimulus_label_original",
+  "target_stimulus_label_english",
+  "target_stimulus_novelty",
+  "target_stimulus_image_path",
+  "target_image_description",
+  "target_image_description_source",
+  "distractor_stimulus_label_original",
+  "distractor_stimulus_label_english",
+  "distractor_stimulus_novelty",
+  "distractor_stimulus_image_path",
+  "distractor_image_description",
+  "distractor_image_description_source"
+)
+
+WIDE_TABLE_OPTIONAL_COLS <- c(
+  # computed from XY + region data when those are given
+  "aoi",
+  # separates two successive trials with the same trial type, which would
+  # otherwise be merged into one
+  "trial_index",
+  "trial_name",
+  "target_stimulus_name",
+  "distractor_stimulus_name",
+  "l_x_max",
+  "l_x_min",
+  "l_y_max",
+  "l_y_min",
+  "r_x_max",
+  "r_x_min",
+  "r_y_max",
+  "r_y_min",
+  "x",
+  "y",
+  "monitor_size_x",
+  "monitor_size_y"
+)
+
+# Some output tables are built with distinct() on subsets of columns for a given (created) primary key for that entity (subject, administration etc.).
+# i.e. a given administration has to have matching age values across all rows it belongs to in the wide.table
+# Varying values here means something went wrong during import
+stop_if_varying <- function(table, id_col, entity) {
+  repeated <- table %>% filter(n() > 1, .by = all_of(id_col))
+  if (nrow(repeated) == 0) return(invisible())
+
+  # how many different values each column takes within each repeated id
+  values_per_id <- repeated %>%
+    summarise(across(everything(), n_distinct), .by = all_of(id_col)) %>%
+    select(-all_of(id_col))
+  varying_cols <- names(values_per_id)[sapply(values_per_id, max) > 1]
+
+  # the importer knows these columns by their wide.table names
+  wide_table_names <- c(lab_age = "age", lab_age_units = "age_units",
+                        aoi_region_set_id = "l_*/r_* region bounds")
+  renamed <- varying_cols %in% names(wide_table_names)
+  varying_cols[renamed] <- wide_table_names[varying_cols[renamed]]
+
+  columns <- paste(varying_cols, collapse = ", ")
+  n_affected <- n_distinct(repeated[[id_col]])
+  msg <- str_glue("Each {entity} needs a single value of {columns} in the wide.table ({n_affected} affected).")
+
+  # trial types and trials have no lab id to point to
+  if ("lab_subject_id" %in% names(repeated)) {
+    lab_ids <- paste(unique(repeated$lab_subject_id), collapse = ", ")
+    msg <- str_glue("{msg} Their subject_id: {lab_ids}")
+  }
+
+  stop(msg)
+}
+
 # important note: the digest function will not take aux data as input.
 # Rather, it will output empty aux data columns that can be populated manually
 digest.dataset <- function(
@@ -20,75 +109,13 @@ digest.dataset <- function(
   # Ensure tibble class once at the start - all dplyr operations preserve class
   wide.table <- wide.table %>% ungroup() %>% as_tibble()
 
-  required_cols <- c(
-    "subject_id",
-    "sex",
-    "native_language",
-    "age",
-    "age_units",
-    "t",
-    "full_phrase",
-    "full_phrase_language",
-    "point_of_disambiguation",
-    "target_side",
-    "condition",
-    "vanilla_trial",
-    "excluded",
-    "exclusion_reason",
-    "session_num", # to distinguish administrations
-    "sample_rate",
-    "tracker",
-    "coding_method",
-    "target_stimulus_label_original",
-    "target_stimulus_label_english",
-    "target_stimulus_novelty",
-    "target_stimulus_image_path",
-    "target_image_description",
-    "target_image_description_source",
-    "distractor_stimulus_label_original",
-    "distractor_stimulus_label_english",
-    "distractor_stimulus_novelty",
-    "distractor_stimulus_image_path",
-    "distractor_image_description",
-    "distractor_image_description_source"
-  )
-
-  optional_cols <- c(
-    # aoi is optional when XY + region data is provided, as it will be auto-computed
-    "aoi",
-    # trial order is not 100% determined by the trial type changing, as there could be
-    # 2 successive trials with the same trial type (though a very small portion of datasets should have this issue)
-    # We should offer to optionally include "trial_index" in the big table to explicitly
-    # separate trials in datasets where this could be the case.
-    # I would not suggest to make this default behavior, since that would lead to code
-    # duplication for every dataset where that cannot happen (most of them)
-    "trial_index",
-    "trial_name",
-    "target_stimulus_name",
-    "distractor_stimulus_name",
-    "l_x_max",
-    "l_x_min",
-    "l_y_max",
-    "l_y_min",
-    "r_x_max",
-    "r_x_min",
-    "r_y_max",
-    "r_y_min",
-    "x",
-    "y",
-    "monitor_size_x",
-    "monitor_size_y"
-  )
-
-  missing_cols <- setdiff(required_cols, colnames(wide.table))
+  missing_cols <- setdiff(WIDE_TABLE_REQUIRED_COLS, colnames(wide.table))
   if (length(missing_cols) > 0) {
-    print("Some columns are missing from the input table:")
-    print(missing_cols)
-    stop()
+    stop("wide.table is missing required columns: ", paste(missing_cols, collapse = ", "))
   }
 
-  used_cols <- c(required_cols, optional_cols[optional_cols %in% names(wide.table)])
-  unused_cols <- optional_cols[!(optional_cols %in% names(wide.table))]
+  used_cols <- c(WIDE_TABLE_REQUIRED_COLS, intersect(WIDE_TABLE_OPTIONAL_COLS, names(wide.table)))
+  unused_cols <- setdiff(WIDE_TABLE_OPTIONAL_COLS, names(wide.table))
 
   data <- wide.table %>%
     select(all_of(used_cols)) %>%
@@ -202,18 +229,11 @@ digest.dataset <- function(
         .default = "unspecified"
       )
     ) %>%
+    # spellings like "F" and "female" only become equal here
+    distinct() %>%
     mutate(subject_aux_data = NA)
 
-  problematic_ids <- subjects %>%
-    group_by(subject_id) %>%
-    filter(n_distinct(sex) > 1)
-
-  if (nrow(problematic_ids) > 0) {
-    stop(
-      "Inconsistent sex values for subject_ids: ",
-      paste(unique(problematic_ids$lab_subject_id), collapse = ", ")
-    )
-  }
+  stop_if_varying(subjects, "subject_id", "subject")
 
   administrations <- data %>%
     distinct(
@@ -228,6 +248,11 @@ digest.dataset <- function(
       tracker,
       coding_method
     )
+
+  stop_if_varying(
+    left_join(administrations, select(subjects, subject_id, lab_subject_id), by = "subject_id"),
+    "administration_id", "administration"
+  )
 
   # When ages are given in whole years, we assume the lab rounded down and add 6 months
   # to land in the middle of the year.
@@ -420,6 +445,8 @@ digest.dataset <- function(
     ) %>%
     mutate(trial_type_aux_data = NA)
 
+  stop_if_varying(trial_types, "trial_type_id", "trial type")
+
   trials <- data %>%
     distinct(
       trial_id,
@@ -431,6 +458,8 @@ digest.dataset <- function(
     mutate(
       trial_aux_data = NA
     )
+
+  stop_if_varying(trials, "trial_id", "trial")
 
   aoi_timepoints <- data %>%
     {
@@ -589,6 +618,14 @@ digest.subject_aux_data <- function(
         lang_measures %>% nest(lang_measures = -subject_id),
         by = join_by(subject_id)
       )
+  }
+
+  unmatched <- setdiff(subject_aux_data$subject_id, subjects$lab_subject_id)
+  if (length(unmatched) > 0) {
+    warning(sprintf(
+      "Aux data of %d subject_id(s) that are not in the wide.table is dropped: %s",
+      length(unmatched), paste(unmatched, collapse = ", ")
+    ))
   }
 
   if (ncol(subject_aux_data) == 0) {

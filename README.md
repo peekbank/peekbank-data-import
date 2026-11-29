@@ -120,13 +120,13 @@ The function returns a list of 7 or 9 datasets containing the tables in `peekban
 
 To attach arbitrarily shaped data to the peekbankr data tables, tables have special "*_aux_data" columns that house json strings. The output of the digestion function has `NA` values for all *_aux_data columns of the tables. If you have any aux data to add (CDI Data, Language Exposures, Other Language Measures), this is the place to do it. 
 
-As CDI is the most commonly imported aux data, there is a specific helper to ingest this type of data, which expects a long format table with one cdi rawscore per row. The template contains code that specifies the usage of the helper function and the exact shape of the input table. If you have more data or data other than cdi, refer to the next section.
+For subjects, `digest.subject_aux_data()` turns long format tables into the json: `cdi` with one cdi rawscore per row, `lang_measures` and `lang_exposures`. The template shows its usage and the exact shape of the cdi table; the required columns of the other two are at the top of the function. Rows whose `subject_id` matches no subject are dropped with a warning. If you have other aux data, refer to the next section.
 
 ##### Passing in other aux data
 
-A more generalized helper function to turn nested data into the correct json output is on the roadmap, but you will have to manually populate the json strings for the aux data columns for now.
+For aux data the helper does not cover, you will have to manually populate the json strings for the aux data columns.
 
-The required shape for the aux data json objects can be found [here](https://docs.google.com/spreadsheets/d/1Z24n9vfrAmEk6_HpoTSh58LnkmSGmNJagguRpI1jwdo/edit?gid=556307379#gid=556307379). For reference, you can check other `import.R` scripts that imported aux data or the `idless_draft.R` cdi helper function at the bottom.
+The required shape for the aux data json objects can be found [here](https://docs.google.com/spreadsheets/d/1Z24n9vfrAmEk6_HpoTSh58LnkmSGmNJagguRpI1jwdo/edit?gid=556307379#gid=556307379). For reference, you can check other `import.R` scripts that imported aux data or `digest.subject_aux_data()` at the bottom of `idless_draft.R`.
 
 When joining data together, be mindful that the meanings of some fields have changed in the output, e.g. what you entered as `subject_id` is now called `lab_subject_id`, while the new `subject_id` refers to the internal IDs of the `peekbankr` format (the renamings were done for clarity on the digestion side).
 
