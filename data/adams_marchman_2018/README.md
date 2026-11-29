@@ -36,8 +36,8 @@ corresponding roughly to
 
 ## 4. Importing decisions
 
-Notes: import_outdated is written using the legacy variant and does not target the
-entirety of the dataset (so not equivalent for regression testing purposes) 
+Notes: legacy_outdated/import_legacy.R is written using the legacy variant and does not target the
+entirety of the dataset (so not equivalent for regression testing purposes)
 
 Phrases and images are taken from the stimuli folder provided on OSF, titles Totlot 3 - 18
 
