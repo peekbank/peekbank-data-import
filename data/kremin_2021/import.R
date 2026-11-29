@@ -326,7 +326,7 @@ pct_dvap <- pct_demog %>%
   mutate(vocab_eng = as.numeric(vocab_eng), vocab_sp = as.numeric(vocab_sp)) %>%
   pivot_longer(cols = c(vocab_eng, vocab_sp), names_to = "language", values_to = "rawscore") %>%
   mutate(language = ifelse(language == "vocab_eng", "English (American)", "Spanish (Mexican)")) %>%
-  mutate(subject_id = sprintf("Mix3a_%02d", as.numeric(study_id))) %>%
+  mutate(subject_id = sprintf("Mix3a_%s", study_id)) %>%
   select(-study_id)
 
 language_measures <- rbind(mtl_dvap, pct_dvap) %>%
@@ -345,7 +345,7 @@ pct_exposure <- pct_demog %>%
   distinct(study_id, parent_report_average_exposure_english) %>%
   rename(exposure = parent_report_average_exposure_english) %>%
   mutate(language = "English (American)") %>%
-  mutate(subject_id = sprintf("Mix3a_%02d", as.numeric(study_id))) %>%
+  mutate(subject_id = sprintf("Mix3a_%s", study_id)) %>%
   select(-study_id)
 
 language_exposures <- rbind(mtl_exposure, pct_exposure) %>%
