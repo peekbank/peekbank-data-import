@@ -221,8 +221,10 @@ peekbank-data-import
 │       │   README.md - info and import decisions for the dataset
 │       │   ignored_by_pipeline_remove_after_review.txt - the pipeline and releases skip the dataset while it exists
 │       │
-│       └───legacy
-│           └───import_legacy.R - used to regression test the idless import helper
+│       ├───legacy
+│       │   └───import_legacy.R - used to regression test the idless import helper
+│       └───legacy_outdated
+│           └───import_legacy.R - predates fixes in the idless import, not used in regression test
 │   
 └───helper_functions
     │   pipeline.R - code to run all import scripts
