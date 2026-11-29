@@ -1,6 +1,7 @@
 # Script to ensure that the idless import does not introduce artefacts compared to legacy
-# Compares idless (digest-based) and legacy import outputs for datasets that
-# have both versions of an import script, listed in idless_test_datasets.txt.
+# Compares idless (digest-based) and legacy import outputs for every dataset that
+# has both versions of an import script: data/<dataset>/import.R and
+# data/<dataset>/legacy/import_legacy.R.
 #
 # The two approaches don't necessarily assign integer IDs (subject_id, stimulus_id, etc.)
 # in the same order, so we can't compare them directly. Instead, we replace all
@@ -34,19 +35,24 @@ library(here)
 library(tidyverse)
 library(glue)
 
-global_block_peekbank_summary <- TRUE
-
 ALL_TABLES <- c("datasets", "subjects", "stimuli", "administrations",
                 "trial_types", "trials", "aoi_timepoints",
                 "aoi_region_sets", "xy_timepoints")
 
-# fresh env with source() override so nested source() calls share the same environment
+# each import runs in its own R process, as a package one script attaches can change
+# what another does (ronfard's legacy import attaches rjson, whose toJSON() then
+# masks jsonlite's in later scripts)
 run_import <- function(script_path) {
-  env <- new.env(parent = .GlobalEnv)
-  env$global_block_peekbank_summary <- TRUE
-  env$source <- function(file, local = parent.frame(), ...) base::source(file, local = local, ...)
-  source(script_path, local = env)
-  rm(env); gc(verbose = FALSE)
+  callr::r(
+    function(script) {
+      global_block_peekbank_summary <- TRUE
+      # nested source() calls share the same environment
+      source <- function(file, local = parent.frame(), ...) base::source(file, local = local, ...)
+      source(script, local = TRUE)
+    },
+    args = list(script = script_path),
+    show = TRUE
+  )
 }
 
 # sorts object fields and array entries so that equal content gives equal strings
@@ -173,17 +179,14 @@ compare_tables <- function(a, b) {
   errors
 }
 
-test_datasets <- here("helper_functions", "idless_test_datasets.txt") %>%
-  readLines() %>%
-  str_trim() %>%
-  discard(function(x) x == "" | str_starts(x, "#"))
+test_datasets <- list.files(here("data")) %>%
+  keep(~ file.exists(here("data", .x, "legacy", "import_legacy.R")))
 
 results <- test_datasets %>% map(function(ds) {
   cat(glue("\n===== {ds} ====="), "\n")
 
   idless_path <- here("data", ds, "import.R")
   legacy_path <- here("data", ds, "legacy", "import_legacy.R")
-  if (!file.exists(idless_path) || !file.exists(legacy_path)) { cat("  SKIP\n"); return(NULL) }
 
   # legacy first, so processed_data is left with the output of the import in use
   cat("Running legacy import...\n")
