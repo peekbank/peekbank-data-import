@@ -515,45 +515,6 @@ digest.dataset <- function(
   ))
 }
 
-digest.subject_cdi_data <- function(subjects, cdi_table) {
-  # TODO: replace all occurences of this function with the new general function and delete this one
-  print("digest.subject_cdi_data is deprecated, please use the more general digest.subject_aux_data instead")
-
-  required_cols_cdi_table <- c(
-    "subject_id", # this is referring to the lab subject id
-    "instrument_type",
-    "language",
-    "measure",
-    "rawscore",
-    "percentile",
-    "age"
-  )
-
-  missing_cols <- setdiff(required_cols_cdi_table, colnames(cdi_table))
-  if (length(missing_cols) > 0) {
-    print("Some columns are missing from the cdi input table:")
-    print(missing_cols)
-    stop()
-  }
-
-  subjects %>%
-    select(-subject_aux_data) %>%
-    left_join(
-      cdi_table %>%
-        rename(lab_subject_id = subject_id),
-      by = "lab_subject_id"
-    ) %>%
-    nest(.by = c(subject_id, sex, native_language, lab_subject_id), .key = "cdi_responses") %>%
-    nest(.by = c(subject_id, sex, native_language, lab_subject_id), .key = "subject_aux_data") %>%
-    mutate(subject_aux_data = sapply(subject_aux_data, function(x) {
-      json_str <- jsonlite::toJSON(x)
-      json_str <- substr(json_str, 2, nchar(json_str) - 1) # hacky, but works
-      json_str <- gsub(',"cdi_responses":{}', "", json_str, fixed = TRUE) # even hackier, but worksier
-      ifelse(json_str == '{"cdi_responses":[{}]}', NA, json_str)
-    }))
-}
-
-
 # There should probably be some deduplication in the future, but I haven't yet found a nice way to do the checking AND have non duplicate code
 # There also is a lot of room for improvement here - why is json in R so terrible?
 digest.subject_aux_data <- function(
