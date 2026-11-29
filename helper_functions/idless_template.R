@@ -72,7 +72,7 @@ wide.table <- tibble(
 
 dataset_list <- digest.dataset(
   dataset_name = dataset_name,
-  lab_dataset_id = NA,
+  lab_dataset_id = NA, # the lab's internal name for the dataset, NA uses dataset_name
   cite = "TODO",
   shortcite = "TODO",
   wide.table = wide.table,

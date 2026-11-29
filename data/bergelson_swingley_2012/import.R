@@ -100,7 +100,7 @@ wide.table <- data %>%
 
 dataset_list <- digest.dataset(
   dataset_name = dataset_name,
-  lab_dataset_id = 0,
+  lab_dataset_id = NA,
   cite = "Bergelson, E., & Swingley, D. (2012). At 6–9 months, human infants know the meanings of many common nouns. PNAS, 109(9), 3253-3258.",
   shortcite = "Bergelson & Swingley, 2012",
   wide.table = wide.table,

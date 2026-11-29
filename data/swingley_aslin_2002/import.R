@@ -143,7 +143,7 @@ wide.table <- d_tidy %>%
 
 dataset_list <- digest.dataset(
   dataset_name = dataset_name,
-  lab_dataset_id = NA,
+  lab_dataset_id = "mon2", # the experiment's name in the raw data
   cite = "Swingley, D., & Aslin, R. N. (2002). Lexical Neighborhoods and the Word-Form Representations of 14-Month-Olds. Psychological Science, 13(5), 480-484. https://doi.org/10.1111/1467-9280.00485",
   shortcite = "Swingley & Aslin (2002)",
   wide.table = wide.table,
@@ -152,9 +152,6 @@ dataset_list <- digest.dataset(
   normalize = FALSE,
   resample = TRUE
 )
-
-# the digest sets lab_dataset_id to the dataset name, this keeps the lab's internal name
-dataset_list$datasets$lab_dataset_id <- unique(d_tidy$expt)
 
 ## 4. Aux Data
 

@@ -257,7 +257,7 @@ wide.table <- data %>%
 
 dataset_list <- digest.dataset(
   dataset_name = dataset_name,
-  lab_dataset_id = DimY,
+  lab_dataset_id = "DimY",
   cite = "Pomper, R., & Saffran, J. (unpublished). Unpublished 'Dimy' study: Do infants learn to associate diminutive forms with animates?",
   shortcite = "Pomper & Saffran (unpublished)",
   wide.table = wide.table,

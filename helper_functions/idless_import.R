@@ -423,7 +423,7 @@ digest.dataset <- function(
   datasets <- tibble(
     dataset_id = 0,
     dataset_name = dataset_name,
-    lab_dataset_id = dataset_name,
+    lab_dataset_id = if (is.na(lab_dataset_id)) dataset_name else lab_dataset_id,
     cite = cite,
     shortcite = shortcite,
     dataset_aux_data = NA
