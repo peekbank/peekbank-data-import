@@ -76,8 +76,7 @@ stop_if_varying <- function(table, id_col, entity) {
   varying_cols <- names(values_per_id)[sapply(values_per_id, max) > 1]
 
   # the importer knows these columns by their wide.table names
-  wide_table_names <- c(lab_age = "age", lab_age_units = "age_units",
-                        aoi_region_set_id = "l_*/r_* region bounds")
+  wide_table_names <- c(lab_age = "age", lab_age_units = "age_units")
   renamed <- varying_cols %in% names(wide_table_names)
   varying_cols[renamed] <- wide_table_names[varying_cols[renamed]]
 
@@ -382,8 +381,15 @@ digest.dataset <- function(
   rm(proxy_to_id)
   gc()
 
-  # Continue with trial_type_id assignment
   data <- data %>%
+    group_by(
+      l_x_max, l_x_min, l_y_max, l_y_min,
+      r_x_max, r_x_min, r_y_max, r_y_min
+    ) %>%
+    mutate(aoi_region_set_id = cur_group_id() - 1) %>%
+    ungroup() %>%
+    # a trial type has a single AOI region set, so the same trial shown with
+    # different regions (e.g. on different screens) makes separate trial types
     group_by(
       full_phrase,
       full_phrase_language,
@@ -393,7 +399,8 @@ digest.dataset <- function(
       condition,
       vanilla_trial,
       target_id,
-      distractor_id
+      distractor_id,
+      aoi_region_set_id
     ) %>%
     mutate(trial_type_id = cur_group_id() - 1) %>%
     ungroup() %>%
@@ -409,12 +416,6 @@ digest.dataset <- function(
     ungroup() %>%
     group_by(administration_id, trial_type_id, trial_order) %>%
     mutate(trial_id = cur_group_id() - 1) %>%
-    ungroup() %>%
-    group_by(
-      l_x_max, l_x_min, l_y_max, l_y_min,
-      r_x_max, r_x_min, r_y_max, r_y_min
-    ) %>%
-    mutate(aoi_region_set_id = cur_group_id() - 1) %>%
     ungroup()
 
   gc()
@@ -444,8 +445,6 @@ digest.dataset <- function(
       aoi_region_set_id
     ) %>%
     mutate(trial_type_aux_data = NA)
-
-  stop_if_varying(trial_types, "trial_type_id", "trial type")
 
   trials <- data %>%
     distinct(
