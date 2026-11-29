@@ -77,8 +77,9 @@ doi.org/10.1111/cdev.14157",
 )
 
 
-dataset_list[["subjects"]] <- dataset_list[["subjects"]] %>% 
-  digest.subject_aux_data(cdi = cdi_data)
+# TODO: cdi_data is not built yet
+# dataset_list[["subjects"]] <- dataset_list[["subjects"]] %>%
+#   digest.subject_aux_data(cdi = cdi_data)
 
 
 write_and_validate_list(dataset_list, cdi_expected = FALSE, upload = FALSE)
