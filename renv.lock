@@ -3500,7 +3500,7 @@
     },
     "peekbankr": {
       "Package": "peekbankr",
-      "Version": "1.2.1",
+      "Version": "1.4.0",
       "Source": "GitHub",
       "Type": "Package",
       "Title": "Accessing and Working with Peekbank Data",
@@ -3546,7 +3546,7 @@
       "RemoteUsername": "peekbank",
       "RemoteRepo": "peekbankr",
       "RemoteRef": "master",
-      "RemoteSha": "0013c2b40cb9df80f7de47669f6aa71ba0ca21ab"
+      "RemoteSha": "283f4f9d07900a4533f7cc0a91e6476ece636707"
     },
     "pillar": {
       "Package": "pillar",
