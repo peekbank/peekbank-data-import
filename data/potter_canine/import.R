@@ -1,5 +1,3 @@
-# process Canine Potter data
-## libraries
 library(here)
 library(janitor)
 library(readxl)
@@ -307,8 +305,27 @@ cdi_raw1 <- read.csv(here(read_path, "Canine.Means.367-2000.n36.csv")) %>%
     distinct(lab_subject_id, age) %>%
     mutate(lab_subject_id = as.numeric(lab_subject_id))))
 
-cdi_raw2 <- read.csv(here(read_path, "canine2_subjectMeans.csv")) %>%
+canine2_means <- read.csv(here(read_path, "canine2_subjectMeans.csv"))
+
+cdi_raw2 <- canine2_means %>%
   select(lab_subject_id = Sub.Num, cdi = MCDI, age = ageMonths)
+
+# Only study canine2 asked parents about the target words. The words are written as the stimuli spell them.
+cdi_items <- canine2_means %>%
+  select(subject_id = Sub.Num, age = ageMonths, Plate:Lamb) %>%
+  pivot_longer(Plate:Lamb, names_to = "item", values_to = "answer") %>%
+  mutate(item = tolower(item), answer = na_if(answer, "")) %>%
+  code_cdi_answers(
+    coding = tribble(
+      ~answer,            ~understands, ~produces,
+      "Understands;Says", TRUE,         TRUE,
+      "Understands",      TRUE,         FALSE,
+      "Says",             FALSE,        TRUE,
+      NA,                 FALSE,        FALSE
+    ),
+    instrument_type = "custom",
+    language = "English (American)"
+  )
 
 cdi_data <- cdi_raw1 %>%
   rbind(cdi_raw2) %>%
@@ -324,7 +341,7 @@ cdi_data <- cdi_raw1 %>%
   select(-lab_subject_id, -cdi)
 
 subjects <- subjects %>%
-  digest.subject_aux_data(cdi = cdi_data)
+  digest.subject_aux_data(cdi = cdi_data, cdi_items = cdi_items)
 
 ##### ADMINISTRATIONS TABLE ####
 administrations <- d_tidy_final %>%
