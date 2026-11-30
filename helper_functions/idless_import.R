@@ -549,7 +549,8 @@ digest.subject_aux_data <- function(
     subjects,
     cdi = NA,
     lang_exposures = NA,
-    lang_measures = NA) {
+    lang_measures = NA,
+    cdi_items = NA) {
   required_columns <- list(
     cdi = c(
       "subject_id", # this is referring to the lab subject id
@@ -570,6 +571,16 @@ digest.subject_aux_data <- function(
       "subject_id", # this is referring to the lab subject id
       "language",
       "exposure"
+    ),
+    cdi_items = c(
+      "subject_id", # this is referring to the lab subject id
+      "instrument_type",
+      "language",
+      "age",
+      "source",
+      "item",
+      "understands",
+      "produces"
     )
   )
 
@@ -619,6 +630,38 @@ digest.subject_aux_data <- function(
       )
   }
 
+  if (exists(cdi_items)) {
+    check_required_columns(cdi_items, required_columns$cdi_items, "cdi_items")
+    form_cols <- c("subject_id", "instrument_type", "short_form_version", "language", "age", "source", "wordbank_version")
+    word_cols <- c("item", "wordbank_item_id", "understands", "produces", "raw_value")
+    cdi_items <- cdi_items %>% select(any_of(c(form_cols, word_cols)))
+
+    repeated <- cdi_items[duplicated(select(cdi_items, any_of(c(form_cols, "item")))), ]
+    if (nrow(repeated) > 0) {
+      stop(sprintf(
+        "cdi_items lists %d word(s) twice in the same form, e.g. \"%s\" for subject %s",
+        nrow(repeated), repeated$item[1], repeated$subject_id[1]
+      ))
+    }
+
+    # One record per form, its words as parallel arrays. wordbank_item_id and
+    # raw_value only exist for some forms, so where one is all NA it is left out.
+    forms <- cdi_items %>%
+      nest(items = any_of(word_cols)) %>%
+      mutate(items = lapply(items, function(words) {
+        words <- as.list(words)
+        if (all(is.na(words$wordbank_item_id))) words$wordbank_item_id <- NULL
+        if (all(is.na(words$raw_value))) words$raw_value <- NULL
+        words
+      }))
+
+    subject_aux_data <- subject_aux_data |>
+      full_join(
+        forms %>% nest(cdi_items = -subject_id),
+        by = join_by(subject_id)
+      )
+  }
+
   unmatched <- setdiff(subject_aux_data$subject_id, subjects$lab_subject_id)
   if (length(unmatched) > 0) {
     warning(sprintf(
@@ -648,6 +691,7 @@ digest.subject_aux_data <- function(
         json_str <- gsub(',?\\"cdi_responses\\":\\{\\}', "", json_str) # even hackier, but worksier
         json_str <- gsub(',?\\"lang_exposures\\":\\{\\}', "", json_str) # even hackier, but worksier
         json_str <- gsub(',?\\"lang_measures\\":\\{\\}', "", json_str) # even hackier, but worksier
+        json_str <- gsub(',?\\"cdi_items\\":\\{\\}', "", json_str)
         json_str <- gsub("{,", "{", json_str, fixed = T)
         ifelse(json_str == '{"cdi_responses":[{}]}' | json_str == '{}', NA, json_str)
       }))
