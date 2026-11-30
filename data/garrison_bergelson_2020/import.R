@@ -7,6 +7,7 @@ library(tidyverse)
 library(here)
 
 source(here("helper_functions", "common.R"))
+source(here("helper_functions", "idless_import.R")) # needed for cdi imports
 dataset_name <- "garrison_bergelson_2020"
 data_path <- init(dataset_name)
 
@@ -55,38 +56,50 @@ demographics <- read_csv(here(data_path, "yoursmy_ages.csv")) %>%
     rename(SubjectNumber = Name) %>%
     mutate(SubjectNumber = str_to_lower(SubjectNumber)))
 
-raw_cdi_data <- read_csv(here(data_path, "yoursmy_CDI_data_b_clean.csv"))
+raw_cdi_data <- read_csv(here(data_path, "yoursmy_CDI_data_b_clean.csv")) %>%
+  mutate(subject_id = paste0("y", str_pad(subject_id, 2, pad = "0")))
 
-cdi_data <- raw_cdi_data %>%
-  mutate(
-    lab_subject_id = paste0("y", str_pad(subject_id, 2, pad = "0")),
-    comp = as.numeric(`Words Understood`),
-  ) %>%
-  mutate(subject_aux_data = pmap(
-    list(`Words Understood`, `Words Produced`, age),
-    function(comp, prod, age) {
-      toJSON(list(cdi_responses = list(
-        list(rawscore = unbox(comp), age = unbox(age), measure = unbox("comp"), language = unbox("English (American)"), instrument_type = unbox("wg")),
-        list(rawscore = unbox(prod), age = unbox(age), measure = unbox("prod"), language = unbox("English (American)"), instrument_type = unbox("wg"))
-      )))
-    }
+cdi_totals <- raw_cdi_data %>%
+  select(subject_id, age, comp = `Words Understood`, prod = `Words Produced`) %>%
+  pivot_longer(c(comp, prod), names_to = "measure", values_to = "rawscore") %>%
+  mutate(instrument_type = "wg", language = "English (American)", percentile = NA)
+
+cdi_items <- raw_cdi_data %>%
+  select(subject_id, age, `baa baa`:some) %>%
+  pivot_longer(-c(subject_id, age), names_to = "item", values_to = "answer") %>%
+  # Three deviations between the used Web-CDI form and Wordbank
+  mutate(item = replace_values(
+    item,
+    "toy" ~ "toy (object)",
+    "dress" ~ "dress (object)",
+    "telephone/cellphone*" ~ "telephone"
   )) %>%
-  select(lab_subject_id, subject_aux_data)
-
+  code_cdi_answers(
+    # "produces" is Web-CDI's "understands and says"
+    coding = tribble(
+      ~answer,       ~understands, ~produces,
+      "understands", TRUE,         FALSE,
+      "produces",    TRUE,         TRUE,
+      NA,            FALSE,        FALSE
+    ),
+    instrument_type = "wg",
+    language = "English (American)",
+    wordbank_version = "v3.4"
+  )
 
 subjects <- demographics %>%
   select(SubjectNumber, Sex) %>%
   mutate(
     subject_id = 0:(n() - 1),
     native_language = "eng",
-    Sex = ifelse(Sex == "M", "male", "female")
+    Sex = ifelse(Sex == "M", "male", "female"),
+    subject_aux_data = NA # added further down
   ) %>%
   rename(
     lab_subject_id = SubjectNumber,
     sex = Sex
   ) %>%
-  left_join(cdi_data) %>%
-  mutate(subject_aux_data = as.character(subject_aux_data))
+  digest.subject_aux_data(cdi = cdi_totals, cdi_items = cdi_items)
 
 ### 3. STIMULI TABLE
 stimuli_prep <- d_low %>%
