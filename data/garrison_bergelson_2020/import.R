@@ -50,6 +50,30 @@ dataset <- tibble(
   dataset_aux_data = NA
 )
 
+dataset <- digest.dataset_aux_data(dataset, cdi_item_map = c(
+  doggy = "dog",
+  ducky = "duck",
+  dolly = "doll",
+  kittycat = "kitty",
+  teddy = "teddybear",
+  diapey = "diaper",
+  shoes = "shoe",
+  socks = "sock",
+  blocks = "block",
+  highchair = "high chair",
+  phone = "telephone",
+  bike = "bicycle",
+  slide = "slide (object)",
+  fish = "fish (animal)",
+  water = "water (beverage)"
+  # baba = "bottle",
+  # garbage = "trash",
+  # sippy = "cup",
+  # sippycup = "cup",
+  # waterbottle = "bottle",
+  # sunglasses = "glasses"
+))
+
 ### 2. SUBJECTS TABLE
 demographics <- read_csv(here(data_path, "yoursmy_ages.csv")) %>%
   left_join(read_csv(here(data_path, "yoursmy_demo_public.csv")) %>%
