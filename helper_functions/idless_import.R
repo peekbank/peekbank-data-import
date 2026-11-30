@@ -4,6 +4,7 @@ library(stringr)
 library(here)
 
 source(here("helper_functions", "common.R"))
+source(here("helper_functions", "wordbank.R"))
 
 # Columns of the wide.table that digest.dataset() reads
 WIDE_TABLE_REQUIRED_COLS <- c(
@@ -696,4 +697,62 @@ digest.subject_aux_data <- function(
         ifelse(json_str == '{"cdi_responses":[{}]}' | json_str == '{}', NA, json_str)
       }))
   )
+}
+
+# Turns an import's raw item-level CDI answers into the cdi_items table that
+# digest.subject_aux_data() takes, e.g. for a WG form:
+#
+#   answers
+#   subject_id  age  item       answer
+#   y01         15   baa baa    understands
+#   y01         15   choo choo  NA
+#   y01         15   dog        produces
+#
+#   coding
+#   answer       understands  produces
+#   understands  TRUE         FALSE
+#   produces     TRUE         TRUE
+#   NA           FALSE        FALSE
+#
+#   code_cdi_answers(answers, coding, instrument_type = "wg",
+#                    language = "English (American)", wordbank_version = "v3.4")
+#
+# `coding` needs a row for every answer that occurs in `answers`, NA too if
+# some are blank;
+# A form whose answers are all NA was returned blank and gets no record.
+code_cdi_answers <- function(answers, coding, instrument_type, language,
+                             wordbank_version = NA, short_form_version = NA) {
+  # a form returned blank gets no record
+  answers <- answers %>%
+    group_by(subject_id, age) %>%
+    filter(any(!is.na(answer))) %>%
+    ungroup()
+
+  uncoded <- setdiff(answers$answer, coding$answer)
+  if (length(uncoded) > 0) {
+    stop("`coding` has no row for these answers: ", paste(uncoded, collapse = ", "))
+  }
+  answers <- answers %>% left_join(coding, by = "answer")
+
+  if (instrument_type == "custom") {
+    answers <- answers %>% mutate(raw_value = as.character(answer))
+  } else {
+    # short forms use the ids of their full form
+    form <- if (instrument_type %in% c("wg", "wgshort")) "WG" else "WS"
+    words <- wordbank_word_list(language, form, wordbank_version)
+    unknown <- setdiff(answers$item, words$item)
+    if (length(unknown) > 0) {
+      stop("Not on Wordbank's ", language, " ", form, ": ", paste(unknown, collapse = ", "))
+    }
+    answers <- answers %>% left_join(words, by = "item")
+  }
+
+  answers %>%
+    mutate(
+      instrument_type = .env$instrument_type,
+      short_form_version = .env$short_form_version,
+      language = .env$language,
+      source = "raw_data",
+      wordbank_version = .env$wordbank_version
+    )
 }
