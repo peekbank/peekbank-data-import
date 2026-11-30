@@ -699,6 +699,21 @@ digest.subject_aux_data <- function(
   )
 }
 
+# Writes dataset-level aux data into the datasets table.
+# Currently handles mappings for target names to cdi item names for the cases that differ (only needed for datasets with item level cdi data)
+#
+#   digest.dataset_aux_data(datasets, cdi_item_map = c(doggy = "dog", fish = "fish (animal)"))
+#
+#   stores {"cdi_item_map": {"label": ["doggy", "fish"], "item": ["dog", "fish (animal)"]}}
+digest.dataset_aux_data <- function(datasets, cdi_item_map) {
+  twice <- unique(names(cdi_item_map)[duplicated(names(cdi_item_map))])
+  if (length(twice) > 0) {
+    stop("cdi_item_map gives these labels more than once: ", paste(twice, collapse = ", "))
+  }
+  aux <- list(cdi_item_map = list(label = names(cdi_item_map), item = unname(cdi_item_map)))
+  datasets %>% mutate(dataset_aux_data = as.character(jsonlite::toJSON(aux)))
+}
+
 # Turns an import's raw item-level CDI answers into the cdi_items table that
 # digest.subject_aux_data() takes, e.g. for a WG form:
 #
