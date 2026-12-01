@@ -50,7 +50,7 @@ dataset <- tibble(
   dataset_aux_data = NA
 )
 
-dataset <- digest.dataset_aux_data(dataset, cdi_item_map = c(
+dataset <- digest.dataset_aux_data(dataset, cdi_item_map = list(eng = c(
   doggy = "dog",
   ducky = "duck",
   dolly = "doll",
@@ -72,7 +72,7 @@ dataset <- digest.dataset_aux_data(dataset, cdi_item_map = c(
   # sippycup = "cup",
   # waterbottle = "bottle",
   # sunglasses = "glasses"
-))
+)))
 
 ### 2. SUBJECTS TABLE
 demographics <- read_csv(here(data_path, "yoursmy_ages.csv")) %>%

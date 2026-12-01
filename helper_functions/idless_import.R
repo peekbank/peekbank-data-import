@@ -700,17 +700,16 @@ digest.subject_aux_data <- function(
 }
 
 # Writes dataset-level aux data into the datasets table.
-# Currently handles mappings for target names to cdi item names for the cases that differ (only needed for datasets with item level cdi data)
+# Currently handles mappings for target names to cdi item names for the cases that differ (only needed for datasets with item level cdi data),
+# one named vector per language, named by its ISO 639-2/B code (eng, fre, ...)
 #
-#   digest.dataset_aux_data(datasets, cdi_item_map = c(doggy = "dog", fish = "fish (animal)"))
+#   digest.dataset_aux_data(datasets, cdi_item_map = list(eng = c(doggy = "dog", fish = "fish (animal)")))
 #
-#   stores {"cdi_item_map": {"label": ["doggy", "fish"], "item": ["dog", "fish (animal)"]}}
+#   stores {"cdi_item_map": {"label": ["doggy", "fish"], "language": ["eng", "eng"], "item": ["dog", "fish (animal)"]}}
 digest.dataset_aux_data <- function(datasets, cdi_item_map) {
-  twice <- unique(names(cdi_item_map)[duplicated(names(cdi_item_map))])
-  if (length(twice) > 0) {
-    stop("cdi_item_map gives these labels more than once: ", paste(twice, collapse = ", "))
-  }
-  aux <- list(cdi_item_map = list(label = names(cdi_item_map), item = unname(cdi_item_map)))
+  aux <- list(cdi_item_map = list(label = unlist(lapply(cdi_item_map, names), use.names = FALSE),
+                                  language = rep(names(cdi_item_map), lengths(cdi_item_map)),
+                                  item = unlist(cdi_item_map, use.names = FALSE)))
   datasets %>% mutate(dataset_aux_data = as.character(jsonlite::toJSON(aux)))
 }
 

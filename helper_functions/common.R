@@ -100,6 +100,59 @@ report_duplicate_timepoints <- function(data, time_col, trial_cols,
   invisible(result)
 }
 
+report_cdi_items <- function(output_path, administrations, trials, aoi_timepoints) {
+  read <- function(table) read.csv(here(output_path, paste0(table, ".csv")))
+
+  # self created pb object to match what nearest_cdi_items expects, a bit hacky but makes this code simpler
+  pb <- list(datasets = read("datasets"), subjects = read("subjects"),
+             trial_types = read("trial_types"), stimuli = read("stimuli"))
+
+  items <- peekbankr::unnest_aux(pb$subjects, "cdi_items")
+  if (!"item" %in% names(items)) return(invisible(NULL))
+
+  # one row per form filled in, summarised per form type below
+  forms <- items %>%
+    group_by(lab_subject_id, instrument_type, language, age) %>%
+    summarise(words = n(), comp = sum(understands, na.rm = TRUE), prod = sum(produces, na.rm = TRUE),
+              .groups = "drop")
+  cat("\n------ Item-level CDI ------\n")
+  cat("Children with item-level CDI:", n_distinct(forms$lab_subject_id), "of", nrow(pb$subjects), "\n")
+  print(forms %>%
+    group_by(instrument_type, language) %>%
+    summarise(forms = n(), children = n_distinct(lab_subject_id), ages = paste(min(age), max(age), sep = "-"),
+              min_words = min(words), max_words = max(words), .groups = "drop"))
+
+  # What target labels do not appear in any cdi item?
+  # a label matching no CDI item gets NA answers unless cdi_item_map maps it.
+  # That is correct for words that don't appear on the forms (standard or custom), so this just lists them
+  # for manual checking if something slipped through
+  unmatched <- aoi_timepoints %>%
+    distinct(administration_id, trial_id) %>%
+    left_join(administrations, by = "administration_id") %>%
+    left_join(trials, by = "trial_id") %>%
+    left_join(pb$trial_types, by = "trial_type_id") %>%
+    peekbankr::nearest_cdi_items(pb, max_age_diff = Inf) %>%
+    tidyr::pivot_longer(c(target_id, target_cdi_item, distractor_id, distractor_cdi_item),
+                        names_to = c("role", ".value"), names_pattern = "(target|distractor)_(.*)") %>%
+    inner_join(filter(pb$stimuli, stimulus_novelty == "familiar"), by = c(id = "stimulus_id")) %>%
+    group_by(language = full_phrase_language, label = original_stimulus_label) %>%
+    summarise(matched = any(!is.na(cdi_item)), .groups = "drop") %>%
+    filter(!matched)
+  cat("\nFamiliar labels no CDI item matches (add them to cdi_item_map if one fits):\n")
+  print(select(unmatched, language, label), n = Inf)
+
+  cdi_scores <- peekbankr::unnest_aux(pb$subjects, "cdi_responses")
+  if (!"rawscore" %in% names(cdi_scores)) return(invisible(NULL))
+  item_sums <- forms %>%
+    tidyr::pivot_longer(c(comp, prod), names_to = "measure", values_to = "item_sum") %>%
+    inner_join(select(cdi_scores, lab_subject_id, instrument_type, language, age, measure, rawscore),
+               by = c("lab_subject_id", "instrument_type", "language", "age", "measure"))
+  differ <- filter(item_sums, item_sum != rawscore)
+  cat("\nItem sums that differ from the lab's CDI scores in cdi_responses:", nrow(differ), "of", nrow(item_sums), "\n")
+  if (nrow(differ) > 0) print(differ)
+  invisible(NULL)
+}
+
 init <- function(dataset_name) {
   path <- here("data", dataset_name)
   data_path <- here(path, "raw_data")
@@ -333,6 +386,7 @@ write_and_validate <- function(
           )) %>% ungroup()
       }
     }
+    report_cdi_items(output_path, administrations, trials, aoi_timepoints)
 
     # exclusion info
     cat("\n------ Exclusion info ------\n")
