@@ -68,10 +68,6 @@ Point of disambiguation: The app records when each prompt started and finished, 
 recording (author confirmed via mails). We manually measured the target word onset off the audio by manually checking in Praat, saved in the
 the `noun_onset_ms` column of `item_meta_manually_curated.csv` (+ check section 5 and the code for difference between recorded audio playtime and actual file audio duration).
 
-We have onsets for 37 of the 40 English items. The recordings for the remaining three were never shared with us,
-so these items are dropped: `Nose_Car_G1` (21.m4a), `Bucket_Muffin_G4` (105.m4a) and `Zipper_Donkey_G4` (122.m4a).
-
-
 Vanillaness: Each trial names the target twice, so non-vanilla.
 This is not mentioned in the paper directly, but:
 - The authors confirmed it by email
@@ -112,7 +108,7 @@ window is always longer than the playback time of the audio file. We need to kee
     another trial. The second audio onset does NOT show this pattern, so we conclude that there is
     likely some playback/buffering lag in the switching of trials, thus leading us to add that delay to the beginning of the time window (shifitng our POD back).
 
-Padded recordings: 20 recordings (the second batch we got) carry about 200 ms of silence before the speech and about 500 ms after it,
+Padded recordings: 23 recordings (the second and third batch we got) carry about 200 ms of silence before the speech and about 500 ms after it,
 while the earlier ones start and end directly on speech. The logged playback windows for these items are longer by that same amount,
 and the discrepancy described above is the same (within a few ms) for padded and unpadded recordings. Onsets are therefore measured from the start of the file, leading silence included.
 

@@ -4,7 +4,7 @@ Blanket_Toothbrush_G2,right,Toothbrush,Blanket,Where is the toothbrush?,908.1,33
 Block_Cow_G2,right,Cow,Block,Do you see the cow?,1052.3,50,1639.2
 Book_Nose_G1,right,Nose,Book,Where is the nose?,1034.2,1,1729.4
 Bucket_Deer_G4,right,Deer,Bucket,Where is the deer?,1333.2,101,2484.5
-Bucket_Muffin_G4,left,Bucket,Muffin,Where is the bucket?,,105,
+Bucket_Muffin_G4,left,Bucket,Muffin,Where is the bucket?,1210.5,105,2461.3
 Car_Shoe_G1,right,Shoe,Car,Where is the shoe?,788.6,17,1495.9
 Cow_Blanket_G2,right,Blanket,Cow,Where is the blanket?,1047.8,37,2438.1
 Crib_Apple_G2,left,Crib,Apple,Do you see the crib?,1225,46,2229.1
@@ -24,7 +24,7 @@ Lion_Zipper_G4,left,Lion,Zipper,Where is the lion?,1210.5,125,2461.3
 Melon_Sneaker_G5,left,Melon,Sneaker,Where is the melon?,937.7,141,2252.3
 Muffin_Lion_G4,left,Muffin,Lion,Where is the muffin?,681.6,109,1545.5
 Necklace_Shovel_G3,left,Necklace,Shovel,Where is the necklace?,1127.6,89,2577.4
-Nose_Car_G1,right,Car,Nose,Where is the car?,,21,
+Nose_Car_G1,right,Car,Nose,Where is the car?,1065.9,21,2252.3
 Pen_Jeans_G4,right,Jeans,Pen,Look at the jeans!,942.5,119,2205.9
 Playground_Shoulder_G5,right,Shoulder,Playground,Where is the shoulder?,763.8,133,1749.4
 Rooster_Playground_G5,right,Playground,Rooster,Do you see the playground?,1244.8,146,2670.3
@@ -38,4 +38,4 @@ Tricycle_Ladder_G5,left,Tricycle,Ladder,Do you see the tricycle?,876.6,158,1799.
 Truck_Hand_G2,left,Truck,Hand,Where is the truck?,1050.9,61,2182.7
 Window_Table_G3,left,Window,Table,Do you see the window?,1325.8,74,2531
 Wolf_Flower_G3,right,Flower,Wolf,Where is the flower?,1028.4,69,2298.8
-Zipper_Donkey_G4,left,Zipper,Donkey,Do you see the zipper?,,122,
+Zipper_Donkey_G4,left,Zipper,Donkey,Do you see the zipper?,1488.3,122,2554.2

@@ -300,20 +300,22 @@ expected_word_counts <- lang_measures_data %>%
   # the test could not identify; see README.
   filter(instrument_type %in% names(CDI_BANKS), standard_error < 900) %>%
   mutate(bank = unname(CDI_BANKS[instrument_type]),
-         theta = (rawscore - CSS_CENTRE) / CSS_PER_THETA,
-         se_theta = standard_error / CSS_PER_THETA) %>%
+         theta = (rawscore - CSS_CENTRE) / CSS_PER_THETA) %>%
+         # se_theta = standard_error / CSS_PER_THETA) %>%
   inner_join(read_csv(here("data", dataset_name, "cdi_cat_item_parameters.csv"),
                       show_col_types = FALSE),
              by = "bank", relationship = "many-to-many") %>%
   mutate(p = plogis(a * theta + d)) %>%
   summarise(rawscore = sum(p),
             # rescaled from ability units into words by the slope of the count above
-            standard_error = sum(a * p * (1 - p)) * first(se_theta),
+            # standard_error = sum(a * p * (1 - p)) * first(se_theta),
             .by = c(subject_id, instrument_type, language, age)) %>%
   mutate(instrument_type = sub("change sensitive score", "model-implied word count",
                                instrument_type))
 
-lang_measures_data <- bind_rows(lang_measures_data, expected_word_counts)
+# standard_error is not part of the lang_measures specification, so it is not shipped
+lang_measures_data <- bind_rows(lang_measures_data, expected_word_counts) %>%
+  select(-standard_error)
 
 dataset_list[["subjects"]] <- dataset_list[["subjects"]] %>%
   digest.subject_aux_data(lang_measures = lang_measures_data)
