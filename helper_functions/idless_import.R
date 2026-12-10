@@ -633,6 +633,17 @@ digest.subject_aux_data <- function(
 
   if (exists(cdi_items)) {
     check_required_columns(cdi_items, required_columns$cdi_items, "cdi_items")
+
+    # Children with forms from wordbank_items() get their Wordbank origin dataset name stored, which together with their
+    # lab_subject_id (= study_internal_id) finds them in Wordbank
+    if ("dataset_origin_name" %in% names(cdi_items)) {
+      wordbank_links <- cdi_items %>%
+        filter(source == "wordbank") %>%
+        distinct(subject_id, dataset_origin_name)
+      subject_aux_data <- subject_aux_data |>
+        full_join(wordbank_links %>% nest(wordbank = -subject_id), by = join_by(subject_id))
+    }
+
     form_cols <- c("subject_id", "instrument_type", "short_form_version", "language", "age", "source", "wordbank_version")
     word_cols <- c("item", "wordbank_item_id", "understands", "produces", "raw_value")
     cdi_items <- cdi_items %>% select(any_of(c(form_cols, word_cols)))
@@ -691,32 +702,24 @@ digest.subject_aux_data <- function(
         json_str <- gsub(',?\\"lang_exposures\\":\\{\\}', "", json_str) # even hackier, but worksier
         json_str <- gsub(',?\\"lang_measures\\":\\{\\}', "", json_str) # even hackier, but worksier
         json_str <- gsub(',?\\"cdi_items\\":\\{\\}', "", json_str)
+        json_str <- gsub(',?\\"wordbank\\":\\{\\}', "", json_str)
         json_str <- gsub("{,", "{", json_str, fixed = T)
         ifelse(json_str == '{"cdi_responses":[{}]}' | json_str == '{}', NA, json_str)
       }))
   )
 }
 
-# Writes dataset-level aux data into the datasets table:
-# * cdi_item_map: target names mapped to cdi item names for the cases that differ (only needed for datasets with
-#   item level cdi data), one named vector per language, named by its ISO 639-2/B code (eng, fre, ...)
-# * wordbank_dataset: the Wordbank dataset (dataset_origin_name) the item-level cdi data comes from
+# Writes dataset-level aux data into the datasets table. Currently handles mappings for target names to cdi item
+# names for the cases that differ (only needed for datasets with item level cdi data), one named vector per
+# language, named by its ISO 639-2/B code (eng, fre, ...)
 #
-#   digest.dataset_aux_data(datasets, cdi_item_map = list(eng = c(doggy = "dog", fish = "fish (animal)")),
-#                           wordbank_dataset = "Marchman_TL3")
+#   digest.dataset_aux_data(datasets, cdi_item_map = list(eng = c(doggy = "dog", fish = "fish (animal)")))
 #
-#   stores {"cdi_item_map": {"label": ["doggy", "fish"], "language": ["eng", "eng"], "item": ["dog", "fish (animal)"]},
-#           "wordbank": {"dataset_origin_name": "Marchman_TL3"}}
-digest.dataset_aux_data <- function(datasets, cdi_item_map = NULL, wordbank_dataset = NULL) {
-  aux <- list()
-  if (!is.null(cdi_item_map)) {
-    aux$cdi_item_map <- list(label = unlist(lapply(cdi_item_map, names), use.names = FALSE),
-                             language = rep(names(cdi_item_map), lengths(cdi_item_map)),
-                             item = unlist(cdi_item_map, use.names = FALSE))
-  }
-  if (!is.null(wordbank_dataset)) {
-    aux$wordbank <- list(dataset_origin_name = jsonlite::unbox(wordbank_dataset))
-  }
+#   stores {"cdi_item_map": {"label": ["doggy", "fish"], "language": ["eng", "eng"], "item": ["dog", "fish (animal)"]}}
+digest.dataset_aux_data <- function(datasets, cdi_item_map) {
+  aux <- list(cdi_item_map = list(label = unlist(lapply(cdi_item_map, names), use.names = FALSE),
+                                  language = rep(names(cdi_item_map), lengths(cdi_item_map)),
+                                  item = unlist(cdi_item_map, use.names = FALSE)))
   datasets %>% mutate(dataset_aux_data = as.character(jsonlite::toJSON(aux)))
 }
 
