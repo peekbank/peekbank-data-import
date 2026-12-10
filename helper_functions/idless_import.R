@@ -637,18 +637,16 @@ digest.subject_aux_data <- function(
     word_cols <- c("item", "wordbank_item_id", "understands", "produces", "raw_value")
     cdi_items <- cdi_items %>% select(any_of(c(form_cols, word_cols)))
 
-    repeated <- cdi_items[duplicated(select(cdi_items, any_of(c(form_cols, "item")))), ]
-    if (nrow(repeated) > 0) {
-      stop(sprintf(
-        "cdi_items lists %d word(s) twice in the same form, e.g. \"%s\" for subject %s",
-        nrow(repeated), repeated$item[1], repeated$subject_id[1]
-      ))
-    }
-
     # One record per form, its words as parallel arrays. wordbank_item_id and
     # raw_value only exist for some forms, so where one is all NA it is left out.
+    # In rare cases parents fill in the same form twice at one age. Each word can only
+    # come up once per form, so a second occurrence gets put into a second form
     forms <- cdi_items %>%
-      nest(items = any_of(word_cols)) %>%
+      group_by(across(any_of(c(form_cols, "item")))) %>%
+      mutate(form_number = row_number()) %>% # add so that we nest duplicate words into different forms
+      ungroup() %>%
+      nest(items = any_of(word_cols)) %>% 
+      select(-form_number) %>%
       mutate(items = lapply(items, function(words) {
         words <- as.list(words)
         if (all(is.na(words$wordbank_item_id))) words$wordbank_item_id <- NULL
@@ -699,17 +697,26 @@ digest.subject_aux_data <- function(
   )
 }
 
-# Writes dataset-level aux data into the datasets table.
-# Currently handles mappings for target names to cdi item names for the cases that differ (only needed for datasets with item level cdi data),
-# one named vector per language, named by its ISO 639-2/B code (eng, fre, ...)
+# Writes dataset-level aux data into the datasets table:
+# * cdi_item_map: target names mapped to cdi item names for the cases that differ (only needed for datasets with
+#   item level cdi data), one named vector per language, named by its ISO 639-2/B code (eng, fre, ...)
+# * wordbank_dataset: the Wordbank dataset (dataset_origin_name) the item-level cdi data comes from
 #
-#   digest.dataset_aux_data(datasets, cdi_item_map = list(eng = c(doggy = "dog", fish = "fish (animal)")))
+#   digest.dataset_aux_data(datasets, cdi_item_map = list(eng = c(doggy = "dog", fish = "fish (animal)")),
+#                           wordbank_dataset = "Marchman_TL3")
 #
-#   stores {"cdi_item_map": {"label": ["doggy", "fish"], "language": ["eng", "eng"], "item": ["dog", "fish (animal)"]}}
-digest.dataset_aux_data <- function(datasets, cdi_item_map) {
-  aux <- list(cdi_item_map = list(label = unlist(lapply(cdi_item_map, names), use.names = FALSE),
-                                  language = rep(names(cdi_item_map), lengths(cdi_item_map)),
-                                  item = unlist(cdi_item_map, use.names = FALSE)))
+#   stores {"cdi_item_map": {"label": ["doggy", "fish"], "language": ["eng", "eng"], "item": ["dog", "fish (animal)"]},
+#           "wordbank": {"dataset_origin_name": "Marchman_TL3"}}
+digest.dataset_aux_data <- function(datasets, cdi_item_map = NULL, wordbank_dataset = NULL) {
+  aux <- list()
+  if (!is.null(cdi_item_map)) {
+    aux$cdi_item_map <- list(label = unlist(lapply(cdi_item_map, names), use.names = FALSE),
+                             language = rep(names(cdi_item_map), lengths(cdi_item_map)),
+                             item = unlist(cdi_item_map, use.names = FALSE))
+  }
+  if (!is.null(wordbank_dataset)) {
+    aux$wordbank <- list(dataset_origin_name = jsonlite::unbox(wordbank_dataset))
+  }
   datasets %>% mutate(dataset_aux_data = as.character(jsonlite::toJSON(aux)))
 }
 

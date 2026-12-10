@@ -110,9 +110,11 @@ report_cdi_items <- function(output_path, administrations, trials, aoi_timepoint
   items <- peekbankr::unnest_aux(pb$subjects, "cdi_items")
   if (!"item" %in% names(items)) return(invisible(NULL))
 
-  # one row per form filled in, summarised per form type below
+  # one row per form filled in, summarised per form type below.
   forms <- items %>%
-    group_by(lab_subject_id, instrument_type, language, age) %>%
+    group_by(lab_subject_id, instrument_type, language, age, item) %>%
+    mutate(form_number = row_number()) %>% # for two forms at the same age, which we allow
+    group_by(lab_subject_id, instrument_type, language, age, form_number) %>%
     summarise(words = n(), comp = sum(understands, na.rm = TRUE), prod = sum(produces, na.rm = TRUE),
               .groups = "drop")
   cat("\n------ Item-level CDI ------\n")
@@ -143,10 +145,15 @@ report_cdi_items <- function(output_path, administrations, trials, aoi_timepoint
 
   cdi_scores <- peekbankr::unnest_aux(pb$subjects, "cdi_responses")
   if (!"rawscore" %in% names(cdi_scores)) return(invisible(NULL))
+  # the n-th score of a form type and age goes with the n-th form
+  cdi_scores <- cdi_scores %>%
+    group_by(lab_subject_id, instrument_type, language, age, measure) %>%
+    mutate(form_number = row_number()) %>%
+    ungroup()
   item_sums <- forms %>%
     tidyr::pivot_longer(c(comp, prod), names_to = "measure", values_to = "item_sum") %>%
-    inner_join(select(cdi_scores, lab_subject_id, instrument_type, language, age, measure, rawscore),
-               by = c("lab_subject_id", "instrument_type", "language", "age", "measure"))
+    inner_join(select(cdi_scores, lab_subject_id, instrument_type, language, age, form_number, measure, rawscore),
+               by = c("lab_subject_id", "instrument_type", "language", "age", "form_number", "measure"))
   differ <- filter(item_sums, item_sum != rawscore)
   cat("\nItem sums that differ from the lab's CDI scores in cdi_responses:", nrow(differ), "of", nrow(item_sums), "\n")
   if (nrow(differ) > 0) print(differ)
