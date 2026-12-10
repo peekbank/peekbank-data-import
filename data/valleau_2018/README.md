@@ -28,5 +28,7 @@ this is a reproduction based on the output files that were still existing, so it
 
 * they excluded trials with >25% trackerloss, we don't recreate that. (We only have data from children who were included in their final sample.)
 
+* the CDI scores are from the WS short form A (the paper: "CDI (Words and Sentences, Short Form A; Fenson et al., 1993)").
+
 ## 5. Importing ambiguity
 no known ambiguities

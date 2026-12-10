@@ -101,7 +101,8 @@ subjects <- d_tidy %>%
       list(mcdi_2, age),
       function(cdi, age) {
         jsonlite::toJSON(list(cdi_responses = compact(list(
-          list(rawscore = cdi, age = age, measure = "prod", language = "English (American)", instrument_type = "wsshort")
+          list(rawscore = cdi, age = age, measure = "prod", language = "English (American)", instrument_type = "wsshort",
+               short_form_version = "A")
         ))), auto_unbox = TRUE)
       }
     ))

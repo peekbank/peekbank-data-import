@@ -98,6 +98,7 @@ cdi_data <- wide.table %>%
   mutate(
     # MacArthur Short Form Vocabulary Checklist: Level II (Form A)
     instrument_type = "wsshort",
+    short_form_version = "A",
     language = "English (American)",
     measure = "prod",
     percentile = NA
