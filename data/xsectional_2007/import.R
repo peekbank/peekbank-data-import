@@ -69,6 +69,9 @@ d_raw[, as.character(c(pre_dis_names_clean, post_dis_names_clean))] <-
 # create trial_order variable by modifiying the tr_num variable
 d_processed <- d_raw %>%
   mutate(tr_num = as.numeric(as.character(tr_num))) %>%
+  # the raw data marks child 18's trial 22 "same", but it pairs galleta with plátano like this trial does for every other child of order Tommy 2
+  mutate(condition = ifelse(sub_num == "18" & order == "Tommy 2" & tr_num == 22, "experimental", condition)) %>%
+  mutate(condition = ifelse(condition == "experimental", "mixed-gender", "same-gender")) %>%
   arrange(sub_num, months, order, tr_num) %>%
   group_by(sub_num, months, order) %>%
   mutate(trial_order = tr_num) %>%
@@ -109,7 +112,7 @@ sort(unique(d_tidy$target_image))
 
 d_tidy <- d_tidy %>%
   filter(!is.na(sub_num)) %>%
-  select(-response, -condition, -target_r, -gap, -cdi, -v16, -shifts) %>%
+  select(-response, -target_r, -gap, -cdi, -v16, -shifts) %>%
   # left-right is from the coder's perspective - flip to participant's perspective
   mutate(target_side = factor(target_side, levels = c("l", "r"), labels = c("right", "left"))) %>%
   rename(left_image = r_image, right_image = l_image) %>%
@@ -193,8 +196,7 @@ d_administration_ids <- d_tidy %>%
 # create zero-indexed ids for trial_types
 d_trial_type_ids <- d_tidy %>%
   # order just flips the target side, so redundant with the combination of target_id, distractor_id, target_side
-  # potentially make distinct based on condition if that is relevant to the study design (no condition manipulation here)
-  distinct(trial_order, target_id, distractor_id, target_side, order) %>%
+  distinct(trial_order, target_id, distractor_id, target_side, order, condition) %>%
   mutate(full_phrase = NA) %>% # unknown
   mutate(trial_type_id = seq(0, length(trial_order) - 1))
 
@@ -298,12 +300,12 @@ trial_types <- d_tidy_final %>%
     aoi_region_set_id,
     dataset_id,
     target_id,
-    distractor_id
+    distractor_id,
+    condition
   ) %>%
   mutate(
     full_phrase_language = "spa",
-    condition = "", # no condition manipulation based on current documentation
-    vanilla_trial = TRUE,
+    vanilla_trial = condition == "same-gender",
     trial_type_aux_data = NA
   )
 
