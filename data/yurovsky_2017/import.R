@@ -37,7 +37,7 @@ data.tidy <- bind_rows(sal_data, nonsal_data, balanced_data) %>%
     ),
     sex = factor(sex, labels = c("male", "female"))
   ) %>%
-  filter(lab_age >= 1, trial_category != "Learning") %>%
+  filter(trial_category != "Learning") %>%
   clean_names()
 
 ## Experiment design from internal communication (excluding learning trials)

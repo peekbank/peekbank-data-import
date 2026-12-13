@@ -34,6 +34,8 @@ NonSalient: 126 children (71 exclusions)
 ## 4. Importing decisions
 Looking at number of subjects/expt, it seems this is approximately post exclusion data. 
 
+The data hold six children under 1 year, although the paper tested 1-4 year-olds. We include them here.
+
 Design information was transcribed from an experiment run file. This corresponds with the "salient" condition
 where modi meant skwish and dax meant balls (names for toys). 
 Communication with authors told us that the differences to nonsalient was just in the what the "correct"
