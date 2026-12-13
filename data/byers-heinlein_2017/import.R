@@ -357,25 +357,29 @@ aoi_region_sets <- aoi_regions %>%
   distinct(aoi_region_set_id, l_x_max, l_x_min, l_y_max, l_y_min, r_x_max, r_x_min, r_y_max, r_y_min)
 
 ## add final columns to d_tidy_final
+# sentences from Fig. S1 of the paper: in Exp 3 each target has its own carrier phrase,
+# and French carriers use the French article of the target object, also before English nouns
+exp3_carriers <- tribble(
+  ~target_object, ~English, ~French,
+  "dog", "That one looks fun!", "Celui-là a l'air amusant!",
+  "book", "I know that one!", "Je connais celui-là!",
+  "cookie", "Look, what's over there?", "Regarde, qu'est-ce qu'il y a là?",
+  "foot", "I have something just like that!", "J'en ai un comme ça!",
+  "mouth", "Do you see that one?", "Laquelle préfères-tu?",
+  "door", "Which one do you like?", "Laquelle préfères-tu?"
+) %>%
+  pivot_longer(-target_object, names_to = "carrier_language", values_to = "exp3_carrier")
+
 d_tidy_final <- d_tidy_final %>%
+  left_join(exp3_carriers, by = c("target_object", "carrier_language")) %>%
   mutate(point_of_disambiguation = pod) %>%
   mutate(
-    full_phrase = paste0(
-      ifelse(
-        carrier_language == "English",
-        ifelse(study == "mix", "Look! Find the ", "That one looks fun! "),
-        ifelse(study == "mix", "Regarde! Trouve le ", "Celui-la a l'air amusant! ")
-      ),
-      ifelse(
-        target_language == "English",
-        ifelse(study == "mix", target_word_english, paste0("The ", target_word_english)),
-        ifelse(study == "mix", target_word_french, paste0(case_when(
-          target_word_french %in% c("bouche", "porte") ~ "La ",
-          target_word_french %in% c("chien", "pied", "livre", "biscuit") ~ "Le ",
-          TRUE ~ "MISSING "
-        ), target_word_french))
-      ), 
-      "!"
+    article_french = ifelse(target_object %in% c("mouth", "door"), "la", "le"),
+    full_phrase = case_when(
+      study == "mix" & carrier_language == "English" ~ paste0("Look! Find the ", target_word, "!"),
+      study == "mix" ~ paste0("Regarde! Trouve ", article_french, " ", target_word, "!"),
+      target_language == "English" ~ paste0(exp3_carrier, " The ", target_word, "!"),
+      TRUE ~ paste0(exp3_carrier, " ", str_to_title(article_french), " ", target_word, "!")
     ),
     full_phrase_language = case_when(
       carrier_language == "English" & target_language == "English" ~ "eng",

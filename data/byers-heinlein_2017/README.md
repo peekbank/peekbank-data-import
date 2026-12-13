@@ -17,6 +17,7 @@ In experiment 1, this manipulation is within-sentence, while in experiment 3 the
 
 ## 4. Importing decisions
 - trial order datafiles includes filler trials that we do not have eye tracking data for and so are ignored. 
+- The full phrases are the sentences in Fig. S1 of the paper. In Exp 3 each target word has its own carrier phrase, and French carriers use the article of the French noun also before English nouns ("Regarde! Trouve la mouth!"), as the stimulus videos on OSF (https://osf.io/gjcs8/) confirm.
 
 ## 5. Importing ambiguity
 none 
