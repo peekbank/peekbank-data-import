@@ -230,14 +230,15 @@ trial_table <- d_low %>%
   ) %>%
   mutate(
     full_phrase = case_when(
-      full_phrase == "can" ~ "Can you find the",
-      full_phrase == "do" ~ "Do you see the",
-      full_phrase == "look" ~ "Look at the",
-      full_phrase == "where" ~ "Where is the"
+      full_phrase == "can" ~ "Can you find the X?",
+      full_phrase == "do" ~ "Do you see the X?",
+      full_phrase == "look" ~ "Look at the X!",
+      full_phrase == "where" ~ "Where is the X?"
     ),
+    # the audio file names the word ("pacifier"), the image file not always ("paci3.jpg")
+    full_phrase = str_replace(full_phrase, "X", original_stimulus_label),
     target_image = str_replace(target_image_full, "[0-9]*\\.jpg", ""),
-    distractor_image = str_replace(distractor_image_full, "[0-9]*\\.jpg", ""),
-    full_phrase = paste0(full_phrase, " " ,target_image ,"?")
+    distractor_image = str_replace(distractor_image_full, "[0-9]*\\.jpg", "")
   ) %>%
   group_by(target_image, target_side, distractor_image, condition, point_of_disambiguation) %>%
   mutate(trial_type_id = cur_group_id() - 1) %>%

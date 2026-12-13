@@ -19,6 +19,8 @@ aoi regions were not recalculated; trial-level exclusions and looking regions ta
 
 image_description in stimuli collapses some labels, but collapsing with ad-hoc
 
+The full phrases are built from the audio file names (e.g. can_ball.wav is "Can you find the ball?"), using the four constructions the paper gives. Parents heard these sentences over headphones and repeated them aloud, so what the child heard may differ slightly?
+
 ## 5. Importing ambiguity
 
 The raw Eyelink 1000+ data contains overlapping fixation segments in 17 trials, where two fixation events cover the same timestamps with different XY coordinates. We deduplicate by keeping the first row per timestamp within each trial (as found in the raw data). The affected rows make up <0.1% of the total data.
