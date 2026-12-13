@@ -19,12 +19,12 @@ subjects <- read_csv(here(data_path, "subj.csv")) %>%
 
 find_phrase_part <- function(file_part) {
   case_when(
-    file_part == "Whe" ~ "Wheres ",
+    file_part == "Whe" ~ "Where's ",
     file_part == "See" ~ "See ",
     file_part == "Fin" ~ "Find ",
     file_part == "the" ~ "the ",
     file_part %in% c("hi", "lo", "faci", "neut", "B", "V", "D") ~ "",
-    TRUE ~ file_part
+    TRUE ~ tolower(file_part)
   )
 }
 
@@ -33,7 +33,7 @@ find_full_phrase <- function(file_name) {
   new_phrase <- paste(phrase_parts, collapse = "")
 
   # Add question mark or exclamation mark based on whether it's a question
-  if (startsWith(new_phrase, "Wheres ")) {
+  if (startsWith(new_phrase, "Where's ")) {
     paste0(new_phrase, "?")
   } else {
     paste0(new_phrase, "!")
