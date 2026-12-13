@@ -110,7 +110,7 @@ looking_data <- raw_looking_data %>%
 
 # Dataset note says the first trial was cut out for participant 27AS, so we need to increment that participants trial #s...
 looking_data <- looking_data %>%
-  mutate(trial_order_num = ifelse(subject_file == "27AS_SineWaveSpeechv2_Order2.xls",
+  mutate(trial_order_num = ifelse(subject_file == "27AS_SineWaveSpeechv2_Order2[1].xls",
     trial_order_num + 1,
     trial_order_num
   ))
@@ -179,21 +179,10 @@ looking_data_tidy <- trial_intervals %>%
   group_by(subject_file, trial_order_num) %>%
   mutate(running_frame = frame - min(frame)) %>%
   ungroup() %>%
-  separate(
-    col = subject_file,
-    into = c(
-      "lab_subject_id",
-      "study",
-      "trial_group"
-    ),
-    sep = "_", remove = F
-  ) %>%
+  # file names are not consistent (e.g. 7CJSineWaveSpeech2_Order6.xls, 27AS_SineWaveSpeechv2_Order2[1].xls)
   mutate(
-    trial_group = stringr::str_remove(trial_group, pattern = ".xls"),
-    trial_group = paste(
-      "ORDER",
-      str_remove(trial_group, pattern = "(?i)order")
-    )
+    lab_subject_id = str_extract(subject_file, "^[0-9]+[A-Z]{2}"),
+    trial_group = paste("ORDER", str_match(subject_file, "(?i)order([0-9])")[, 2])
   ) %>%
   mutate(t = running_frame * sample_rate_ms)
 
@@ -248,10 +237,9 @@ trials_tidy <- raw_trials_data %>%
 demo_data_tidy <- raw_demo_data %>%
   mutate(
     sex = case_when(
-      sex == "Female" ~ "female",
-      sex == "Male" ~ "male",
-      is.na(sex) ~ "missing",
-      TRUE ~ "other"
+      tolower(sex) == "female" ~ "female",
+      tolower(sex) == "male" ~ "male",
+      TRUE ~ "unspecified"
     ),
     native_language = "eng"
   ) |>

@@ -41,5 +41,7 @@ so we reconstructed the full phrase from the paper.
 
 ## 5. Importing ambiguity
 
+We include all 26 children with gaze files, none of whom is marked as dropped in the lab's participant sheet (26-28m_SineWaveSpeech_v2_2014.xls). The paper reports 24 (14 boys, 10 girls), so it left out two we include; the sheet marks 16SS "Maybe" and 27AS "possible". The first trial of 27AS was not recorded.
+
 There are some (~30) frames in this dataset which have two conflicting look. We resolve
 these by just taking the preceding look for these conflicts.
