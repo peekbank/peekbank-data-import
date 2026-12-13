@@ -28,6 +28,7 @@ In bilingual language environments, infants and toddlers listen to two separate 
     - "full_phrase_language" was set to the language of the carrier phrase (excluding the target word)
     - distractor_id was matched based on the target label's language (so if the distractor object was a balloon and the target label was in Spanish, the implicit distractor label was determined to be globo)
     - full_phrase_language is set to "multiple" in mixed-language conditions.
+    - The order files write "Quiero la pie", "Te gusta la pie", "Quiero la foot" and "Te gusta la foot", but pie is masculine, the paper says target and distractor (pie-gato) were matched on grammatical gender, and the trial videos on OSF (https://osf.io/qp5wz/) say "el". The full phrases saved in Peekbank use "el".
 
 ## 5. Importing ambiguity
     - unknown whether the other components of the order column in the initial import had significance, so they were disregarded (ex. "Mix_e1_wc" vs. "Mix_e2_wc" vs. "Mix_e1" etc.)
