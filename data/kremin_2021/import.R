@@ -28,7 +28,8 @@ demo_comp <- demo_comp |>
 ## getting trial info ####
 # trial info
 trial_info <- read_csv(here(read_path, "target-distractor-pairs.csv"))
-trial_info_fr <- read_csv(here(read_path, "trial_info_fr.csv")) |>
+# the trial info files are Mac Roman encoded ("pequeña", "¡Mira!")
+trial_info_fr <- read_csv(here(read_path, "trial_info_fr.csv"), locale = locale(encoding = "macintosh")) |>
   mutate(media_name = str_remove(media_name, "\\.wmv"))
 
 aois <- read_csv(here(mtl_path, "compmix_aois.csv")) |>
@@ -197,7 +198,7 @@ pct_demog <- read_csv(here(pct_path, "pct_msl_anon.csv")) |>
 
 ## getting trial info ####
 pct_trial_info <- read_csv(here(pct_path, "CompMix_trial-numbers_PCT.csv"))
-trial_info_sp <- read_csv(here(read_path, "trial_info_sp.csv"))
+trial_info_sp <- read_csv(here(read_path, "trial_info_sp.csv"), locale = locale(encoding = "macintosh"))
 
 ## processing et data ####
 pct_data_cleaned <- pct_raw_data_anon |>
