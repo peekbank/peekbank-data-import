@@ -6,7 +6,6 @@ library(feather)
 library(kableExtra)
 library(janitor)
 library(glue)
-library(parallel)
 
 # Note that 5_1 and 5_2 are designations for Experiment 1 (the two orders). 5_3 and 5_4 are Experiment 2.
 # This information will be saved as conditions in table trial_types table.
@@ -60,7 +59,7 @@ files <- demographics$file
 
 # Make longform dataframe
 # this should definitely be refactored, but it works now, so I am not touching it
-all.data <- bind_rows(mclapply(files, function(f) {
+all.data <- bind_rows(lapply(files, function(f) {
   ############ DATA CLEANING ###########
   # Load in data file (skip removes header rows)
   idf.data <- read.table(paste0(full_dataset_path, "/", f),
@@ -180,7 +179,7 @@ all.data <- bind_rows(mclapply(files, function(f) {
   #         target.looks = ifelse(target.side == "right", x.max - x.pos - 200, x.pos + 200),
   #         on.target = target.looks < (x.max / 2)) %>%
   data %>% select(c("subid", "condition", "item", "trial.num", "trial", "type", "t.stim", "t.target", "x.pos", "y.pos", "target.side", "noun_onset")) # "on.target"
-}, mc.cores = detectCores()))
+}))
 
 all.data$condition <- as.factor(all.data$condition)
 
