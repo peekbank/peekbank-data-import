@@ -63,8 +63,23 @@ subjects <- questionnaire_data %>%
   )
 
 
-fixations <- read_csv(here(data_path, "rawdata_Fixation.csv")) %>%
-  filter(condition == "original") # gazetriggered condition seems unfitting for peekbank - the first item looked at automatically becomes the distractor here
+fixations <- read_csv(here(data_path, "rawdata_Fixation.csv"))
+
+# for children 13 and 28, the lab's preprocessing stores the target onset of each trial from
+# trial 14 and trial 5 on with the trial before it; we give every trial the onset that falls within its samples
+label_onsets <- fixations %>%
+  distinct(Participant, audio2_onset) %>%
+  filter(!is.na(audio2_onset)) %>%
+  inner_join(
+    fixations %>% group_by(Participant, trial) %>% summarise(start = min(Timestamp), end = max(Timestamp), .groups = "drop"),
+    by = join_by(Participant, between(audio2_onset, start, end))
+  ) %>%
+  select(Participant, trial, audio2_onset)
+
+fixations <- fixations %>%
+  filter(condition == "original") %>% # gazetriggered condition seems unfitting for peekbank - the first item looked at automatically becomes the distractor here
+  select(-audio2_onset) %>%
+  inner_join(label_onsets, by = join_by(Participant, trial))
 
 translation_vector <- c(
   "appel" = "Apple",
@@ -207,7 +222,6 @@ aoi_region_sets <- tibble(
 )
 
 d_pre <- fixations %>%
-  filter(!is.na(audio2_onset)) %>% # point of disambiguation missing
   arrange(Participant, Timestamp) %>%
   group_by(Participant, trial) %>%
   mutate(
@@ -234,12 +248,7 @@ d_pre <- fixations %>%
   mutate(!!!as.list(aoi_region_sets %>% select(-aoi_region_set_id))) %>%
   peekbankr::ds.compute_aois() %>%
   left_join(subjects %>% select(subject_id, lab_subject_id), by = join_by(lab_subject_id)) %>%
-  # this filter is based in a hist() plot of the resampled t_norm, nearly all data points fall
-  # into the -4000 to 3000 range, with very few outliers having earlier t_norms.
-  # the authors do not provide explanations for this in their original analysis,
-  # so we prune this data, as it is likely an artefact of some experiment mishap
-  filter(t_norm > -4000) %>%
-  select(subject_id, lab_trial_id, aoi_timepoint_id, xy_timepoint_id, target, target_image, target_side, distractor_image, condition, point_of_disambiguation, x, y, t_norm, aoi, full_phrase, time_audio2, OnScreen, Reliable) %>%
+  select(subject_id, lab_trial_id, aoi_timepoint_id, xy_timepoint_id, target, target_image, target_side, distractor_image, condition, point_of_disambiguation, x, y, t_norm, aoi, full_phrase, OnScreen, Reliable) %>%
   group_by(target, target_image, target_side, distractor_image, condition, point_of_disambiguation, full_phrase) %>%
   mutate(trial_type_id = cur_group_id() - 1) %>%
   ungroup() %>%
@@ -255,7 +264,7 @@ d_pre <- fixations %>%
   ungroup()
 
 usable_data <- d_pre %>%
-  filter(time_audio2 > 0 & time_audio2 < 2001) %>%
+  filter(t_norm > 0 & t_norm < 2001) %>%
   group_by(trial_id) %>%
   summarise(SumLooks = sum(Reliable & OnScreen, na.rm = TRUE)) %>%
   #Mark trials with at least 100ms of reliable looking time
