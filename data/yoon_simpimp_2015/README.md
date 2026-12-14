@@ -45,31 +45,37 @@ Control-double is plate with apple & orange versus plate with apple for phrases 
 
 
 ## 4. Importing decisions
-The raw SMI files were available and the available processed files did not have full information. The processing scripts available did not run, but we rewrote equivalent pre-processing. (Note that the old_data / new_data split in raw files is not quite parallel to expt 1 / expt 2)
+The import reads the raw SMI files in `old_data` and `new_data`. Gaze is the mean of the two eyes' POR, in the tracker's coordinates. (Note that the old_data / new_data split in raw files is not quite parallel to expt 1 / expt 2)
+
+Children come from the lab's log (`simpimp_et_log.csv`), adults are left out. Children without an age in the log are kept with an empty age.
+The log lists 140628-07 and 140702-13 with list L1, but their files and stimuli are L2.
+140411-01-L2 and 140411-02-L2 have gaze files but are not in the log, so we leave them out (no age or sex). The file of 140411-07-L1 ends during the intro video.
 
 Less a decision and more a warning: the stimulus file names for initial and anticipatory are the same, so one has to only use the onset for the anticipatory. 
 
 There are 100 stimuli file names from the (kid only) data. 50 of these seem to be hashes. 32 of these are 2 lists of 16 which align with the image and audio files we have. It looks like the others are duplicates (including onset times) and so we assume that given that all the given information is the same, the actual targets and carrier phrases were as well. 
 
-Trial level exclusions were not present in the data we got, so we applied what is described in the paper. Trials with less than 50% valid looking were dropped, and then kids with less than half valid trials were dropped. There may be slight differences from original as we don't know over what time period per trial the trial level exclusions were calculated (we did over the 10 seconds). 
+Exclusions are the lab's (`keep_drop` in the log). The paper's rules (trials with more than 50% missing gaze, children with fewer than half of the trials) are not applied.
 
 There are more kids in the data here than are reported in the paper. 
-Some of these kids are out of the age range (2-5 in first, 3-4 in second), but also there's just more kids, even after we implement their reported exclusions. 
+Some of these kids are out of the age range (2-5 in first, 3-4 in second), but also there's just more kids.
 
-Study 1:
-* 1 yos - 0 reported, 4 in data
-* 2 yos -  24 reported, 26 in data
-* 3 yos - 28 reported, 30 in data
-* 4 yos - 24 reported, 29 in data
-* 5 yos - 32 reported, 35 in data
+Study 1 (log `expt` 0):
+* 1 yos - 0 reported, 9 in data
+* 2 yos - 24 reported, 32 in data
+* 3 yos - 28 reported, 35 in data
+* 4 yos - 24 reported, 34 in data
+* 5 yos - 32 reported, 42 in data
 * 6 yos - 0 reported, 2 in data
+* no age - 1 in data
 
-Study 2:
-* 1 yos - 0 reported, 1 in data
-* 2 yos - 0 reported, 25 in data
-* 3 yos - 17 reported, 24 in data
-* 4 yos - 31 reported, 33 in data
-* 5 yos -  0 reported, 25 in data
+Study 2 (log `expt` scale):
+* 1 yos - 0 reported, 2 in data
+* 2 yos - 0 reported, 32 in data
+* 3 yos - 17 reported, 29 in data
+* 4 yos - 31 reported, 36 in data
+* 5 yos - 0 reported, 27 in data
+* no age - 3 in data
 
 
 Target labels: In control-double trials, the target image shows two objects (e.g., "dog-cat"), but the `target_stimulus_label` uses the spoken word (e.g., "dog"). The `target_image_description` field captures the full compound (e.g., "dog-cat").

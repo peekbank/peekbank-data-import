@@ -9,20 +9,45 @@ data_path <- init(dataset_name)
 
 eyetracking_path <- here(data_path, "eyetracking")
 
-# note these two sets of data don't actually seem to cleanly line up with the expt split
-data_ex_1 <- read_csv(here(eyetracking_path, "eyetrack_expt1.csv")) |> select(-expt)|> clean_names()
-data_ex_2 <- read_csv(here(eyetracking_path, "eyetrack_expt2.csv")) |> select(-expt)|> clean_names()
+# SMI sample files: gaze is the mean of both eyes' POR, in the tracker's coordinates,
+# and every sample belongs to the stimulus whose message came last before it
+read_smi <- function(file) {
+  d <- read_tsv(file, comment = "##", col_types = cols(.default = "c")) |> clean_names()
+  samples <- d |>
+    filter(type == "SMP") |>
+    transmute(
+      t = as.numeric(time) / 1000,
+      x = (as.numeric(l_por_x_px) + as.numeric(r_por_x_px)) / 2,
+      y = (as.numeric(l_por_y_px) + as.numeric(r_por_y_px)) / 2
+    )
+  # the message text sits in the fourth column, whatever that column is named
+  messages <- d |>
+    filter(type == "MSG") |>
+    transmute(
+      stimulus_onset = as.numeric(time) / 1000,
+      stimulus = .data[[names(d)[4]]] |> str_remove("# Message: ") |> str_remove("\\.jpg")
+    )
+  samples |>
+    left_join(messages, by = join_by(closest(t > stimulus_onset))) |>
+    filter(!is.na(stimulus), !str_detect(stimulus, "\\.avi"), stimulus != "blank") |>
+    mutate(subid = basename(file))
+}
 
-exclusion_data <- read_csv(here(eyetracking_path, "simpimp_et_log.csv")) |> clean_names() |> 
-  filter(age != "adult") |> filter(!is.na(age_group))
+gaze_data <- list.files(here(eyetracking_path, c("old_data", "new_data")), full.names = TRUE) |>
+  map(read_smi) |>
+  bind_rows()
+
+exclusion_data <- read_csv(here(eyetracking_path, "simpimp_et_log.csv")) |> clean_names() |>
+  filter(!age %in% "adult") |>
+  # the log has the wrong list for these two children; their files and stimuli are L2
+  mutate(subid = recode(subid, "140628-07-L1.txt" = "140628-07-L2.txt", "140702-13-L1.txt" = "140702-13-L2.txt"))
 
 order_data <- read_csv(here(eyetracking_path, "simpimp_et_order.csv"))|> clean_names()
 
 stimulus_mapping <- read_csv(here(data_path, "stimuli_mapping.csv")) |> clean_names()
 
 
-combined_data <- data_ex_1 |>
-  bind_rows(data_ex_2) |>
+combined_data <- gaze_data |>
   inner_join(exclusion_data, by = "subid") |>
   # (0, 0) is this tracker's no-data code, not a gaze position - see the README
   mutate(across(c(x, y), ~ if_else(x == 0 & y == 0, NA_real_, .x)))
@@ -86,7 +111,6 @@ draft_data <- combined_data_index |> left_join(stimulus) |>
   mutate(
     point_of_disambiguation = 1000 * target_onset
   ) |>
-  select(-lx, -ly, -rx, -ry) |>
   mutate(
     target_side = ifelse(target_pos == "R", "right", "left"),
     condition = case_when(
@@ -170,14 +194,6 @@ draft_data <- combined_data_index |> left_join(stimulus) |>
   )
 
 wide.table <- draft_data |>
-  mutate(
-    exclusion_reason = case_when(
-      !is.na(exclusion_reason) ~ exclusion_reason,
-      is.na(age) ~ "out of age range",
-      T ~ NA
-    ),
-    excluded = ifelse(is.na(exclusion_reason), F, T)
-  ) |>
   select(-stimulus, -expt)
 
 dataset_list <- digest.dataset(
