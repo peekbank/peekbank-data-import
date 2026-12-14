@@ -199,13 +199,12 @@ wide.table <-
     native_language = "eng", # same for every kid
   ) %>%
   mutate(
-    excluded = !is.na(excluded) | bad_trial,
     exclusion_reason = case_when(
-      bad_trial & excluded ~ "low-data/frozen & participant excluded",
+      bad_trial & !is.na(excluded) ~ "low-data/frozen & participant excluded",
       bad_trial ~ "low-data/frozen",
-      excluded ~ "participant excluded",
-      TRUE ~ NA_character_
-    )
+      !is.na(excluded) ~ "participant excluded"
+    ),
+    excluded = !is.na(exclusion_reason)
   )
 
 
