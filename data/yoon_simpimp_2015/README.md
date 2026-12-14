@@ -55,7 +55,7 @@ Less a decision and more a warning: the stimulus file names for initial and anti
 
 There are 100 stimuli file names from the (kid only) data. 50 of these seem to be hashes. 32 of these are 2 lists of 16 which align with the image and audio files we have. It looks like the others are duplicates (including onset times) and so we assume that given that all the given information is the same, the actual targets and carrier phrases were as well. 
 
-Exclusions are the lab's (`keep_drop` in the log). The paper's rules (trials with more than 50% missing gaze, children with fewer than half of the trials) are not applied.
+Exclusions are the lab's (`keep_drop` in the log). The paper's rules (trials with more than 50% missing gaze, children with fewer than half of the trials) are not applied as per PB mo.
 
 There are more kids in the data here than are reported in the paper. 
 Some of these kids are out of the age range (2-5 in first, 3-4 in second), but also there's just more kids.
