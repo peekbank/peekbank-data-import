@@ -32,8 +32,8 @@ The phrase was "look at the boy who has [no] apples". (or other object)
 
 ## 4. Importing decisions
 
-Data from children who were excluded has not been imported 
-(although at least some of it is in raw datafiles). 
+We import every child of experiment 2 in the lab's master list whose gaze file has test trials (132 children; adults are left out).
+The master list notes that the age of 121112_11 (12.4 years) is wrong, so we leave it empty.
 
 Importing decision to only import the positive trials from experiment 2. This includes targets of 
 "the boy who has apples" when the target is a boy with apples and the distractor is a boy with pears. 

@@ -38,17 +38,16 @@ df_dataset <- tibble(
 
 # This is the code from `https://github.com/anordmey/Negtracker/blob/master/materials/analysis/negtracker_makeLongData.R`
 
-# Load in demographics
+# Load in demographics: every child of experiment 2 with a gaze file, excluded or not
 demographics <- read_csv(participant_file_path) |>
-  filter(
-    exclude == 0,
-    (`study version` %in% c("5_1", "5_2", "5_3", "5_4")),
-    agegroup %in% c("2", "3", "4")
+  filter(`study version` %in% c("5_3", "5_4"), agegroup != "adult") |>
+  mutate(
+    experiment = 2,
+    file = paste0("negtracker", `study version`, "_", subid, "-eye_data Samples.txt"),
+    excluded = exclude != 0,
+    exclusion_reason = ifelse(excluded, notes, NA)
   ) |>
-  mutate(experiment = ifelse(`study version` %in% c("5_1", "5_2"), 1, 2))
-
-
-# This filtering gets us a list that reproduces the original numbers from the paper for each experiment. (Note this is kids included **before** trial-level exclusions).
+  filter(file.exists(fs::path(full_dataset_path, file)))
 
 # this code modified from the negtracker repository
 # https://github.com/anordmey/Negtracker/tree/master/materials/analysis
@@ -57,10 +56,7 @@ x.max <- 1680 # this is the resolution
 to.n <- function(x) {
   as.numeric(as.character(x))
 }
-# get list of files for data analysis
-files <- sapply(1:length(demographics$subid), \(i){
-  paste("negtracker", demographics$`study version`[i], "_", demographics$subid[i], "-eye_data Samples.txt", sep = "")
-})
+files <- demographics$file
 
 # Make longform dataframe
 # this should definitely be refactored, but it works now, so I am not touching it
@@ -128,6 +124,9 @@ all.data <- bind_rows(mclapply(files, function(f) {
   data <- data[!grepl("practice", data$trial), ]
   data <- data[!grepl("pos", data$trial), ] # feedback slide
   data <- data[!grepl("neg", data$trial), ] # feedback slide
+  if (nrow(data) == 0) {
+    return(NULL)
+  }
 
   # get trial number
   data$trial.num <- cumsum(data$stim.change) + 1
@@ -193,7 +192,7 @@ all.data <- all.data %>%
 
 all_data <- all.data |>
   left_join(demographics |>
-    select(subid, `experiment`, `study version`, age, gender)) |>
+    select(subid, `experiment`, `study version`, age, gender, excluded, exclusion_reason)) |>
   as_tibble() |>
   clean_names()
 
@@ -295,8 +294,8 @@ trial_data <- all_data |>
 
 
 trials <- trial_data %>%
-  distinct(trial_order, trial_id, trial_type_id) %>%
-  mutate(trial_aux_data = NA, excluded = FALSE, exclusion_reason = NA)
+  distinct(trial_order, trial_id, trial_type_id, excluded, exclusion_reason) %>%
+  mutate(trial_aux_data = NA)
 
 trial_types <- trial_data %>%
   distinct(trial_type_id, full_phrase, full_phrase_language, lab_trial_id, point_of_disambiguation, distractor_id, target_id, target_side, condition) %>%
@@ -361,6 +360,8 @@ y_max <- as.numeric(as.character(screen_xy[2]))
 administration.data <- process_subjects_info(participant_file_path) %>%
   dplyr::select(lab_subject_id, age, lab_age, lab_age_units) %>%
   mutate(
+    # the master list notes that this child's age (12.4 years) is wrong
+    across(c(age, lab_age), \(x) ifelse(lab_subject_id == "121112_11", NA, x)),
     dataset_id = dataset_id,
     tracker = "SMI",
     monitor_size_x = x_max,
