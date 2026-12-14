@@ -99,8 +99,13 @@ wide.table <- data %>%
     point_of_disambiguation = 2850,
     target_side = tolower(Target.Side),
     vanilla_trial = TRUE,
-    excluded = `Include?` == "N",
-    exclusion_reason = if_else(`Include?` == "N", `Why?`, NA_character_),
+    # usable is the lab's flag for the paper's final sample (52 children, 1606 trials)
+    excluded = is.na(usable),
+    exclusion_reason = case_when(
+      !excluded ~ NA_character_,
+      `Include?` == "N" ~ `Why?`,
+      .default = "not in the paper's final sample"
+    ),
     session_num = 1,
     sample_rate = 60,
     tracker = "Tobii x60",

@@ -26,12 +26,12 @@ AOI computation: The original data doesn't feature coded AOI values for "other".
 - If coordinates fall within left or right bounding box -> "Left"/"Right"
 - Otherwise -> "other"
 
-Exclusions are marked based on the `Include?` column in subject log. Only `N` = excluded; the values `Y`, `y`,  `M` (maybe), or empty/NA are treated as included.
+Exclusions follow the lab's `usable` column in the gaze data, which marks the paper's final sample (52 children, 1606 trials). The reason is the subject log's `Why?` where its `Include?` says `N`. The log says `Y` for six children who are not in the paper's sample (reason "not in the paper's final sample"), and `N` for A175, who is.
 
 The data indicated that the "visit#" column in the demographics is NOT referring to multiple visits for the same study.
 
-The paper featured data from eyetrackers and some kids with tracking issues were handcoded. The raw data we were provided includes the automatically tracked kids, but not the backup handcoded data.
-It follows that our (included) sample size differs from the one reported in the paper.
+Sessions were videorecorded for manual coding where eye tracking failed, but the paper's sample is the 52 eye-tracked children in our data. Three children the log includes (A148, A168, Prac_1412) have no gaze data.
+A144_2, a second failed run of the excluded A144, is not in the log and is left out.
 
 We reconstructed the four conditions found in the paper. This approach resulted in an uneven number of trial types, as not every wordpair appeared in every constellation (e.g. "ball" was understood by every participant, meaning pairs including it would never appear in the condition "comprehends neither").
 
