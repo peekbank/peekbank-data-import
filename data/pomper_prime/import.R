@@ -74,8 +74,8 @@ data_raw <- read.delim(here(data_path, "Prime_CombinedData_Interpolated_n98.txt"
 exclusion_data <- demo %>%
   rename(lab_subject_id = `Sub Num`) %>%
   mutate(
-    excluded = ifelse(Include != "Y", TRUE, FALSE),
-    exclusion_reason = ifelse(Include != "Y", Comments, NA)
+    excluded = toupper(Include) != "Y",
+    exclusion_reason = ifelse(excluded, Comments, NA)
   ) %>%
   select(lab_subject_id, excluded, exclusion_reason)
 
