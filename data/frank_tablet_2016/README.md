@@ -28,13 +28,12 @@ The original values (in screen coordinates, top-left origin) were:
 The y-values were flipped to match the Peekbank coordinate origin, and `r_x_max` was clamped from 1800 to 1600 (likely a typo in the Matlab script). The lower y-bound was also extended from 500 to 400 to capture legitimate the activity below the original boundary.
 
 
+### Subjects
+Contrary to the paper, we include all children in `et_demographics.csv` whose gaze file has test trials. 7 of them are not in the lab's analysis file `eye.tracking.csv`. The lab's MATLAB code blanks trials with less than 50% of samples on an AOI, which removed every trial of 2014_08_15_20, 2014_08_18_33, 2014_08_22_49, 2014_09_09_87, 2014_09_09_92 and 2014_10_25_115. Another minor bug gave 2014_08_05_16 no list number.
+
+### Full phrase
+The paper says "Can you find the [target]?", but the audio (https://github.com/langcog/tablet/tree/master/audio) says "Look at the [target]", followed by an attention getter that doesn't name the target. We follow the audio.
+
 ## 5. Importing ambiguity
-Some participants were not recorded in the demographics.
-As a result, these participants had NAs for exclusion; these were replaced with 0s (i.e., not excluded).
+The paper doesn't mention the lab's 50% trial rule, so we don't mark those trials as excluded. The 6 children it removed are only excluded where the demographics say so (2014_09_09_92 and 2014_10_25_115, "lang").
 
-Carrier phrase: The paper states 
-
-"Audio stimuli consisted of a carrier phrase (“Can you find the [target]?”), into which we
-spliced recordings of the target words"
-
-This makes it slightly ambiguous as to whether there is only one carrier phrase or different ones, but we assume that there is only one carrier phrase when importing.

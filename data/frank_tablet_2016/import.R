@@ -12,7 +12,6 @@ data_path <- init(dataset_name)
 
 #### general parameters ####
 
-subid_name <- "Subject" # for extracting info from SMI
 monitor_size_string <- "Calibration Area"
 sample_rate_string <- "Sample Rate"
 
@@ -24,7 +23,6 @@ full_dataset_path <- file.path(DATASET_PATH, "raw_data/full_dataset")
 exp_info_path <- file.path(DATASET_PATH, "raw_data/experiment_info")
 
 trial_file_path <- file.path(exp_info_path, "lists.csv")
-participant_file_path <- file.path(exp_info_path, "eye.tracking.csv")
 
 
 ######## Make 9 Peekbank tables #########
@@ -114,8 +112,8 @@ mega_trials_table <- target_distractors %>%
 
 trial_types_data <- mega_trials_table %>%
   mutate(
-    # best guess according to paper, as the phrasing of the paper is a bit ambiguous as to if there is only one carrier phrase
-    full_phrase = paste0("Can you find the ",word,"?"),
+    # carrier phrase of the stimulus audio, see README
+    full_phrase = paste0("Look at the ", word, "!"),
     full_phrase_language = "eng",
     point_of_disambiguation = 179.4 * 16.666667, # 179.4 is in units based on sampling frequency; 16.67 is sampling frequency (Martin Z figured this out.)
     aoi_region_set_id = 0, # all have the same, so hard code
@@ -132,31 +130,6 @@ trial_types_data <- mega_trials_table %>%
 ### 3a - trials will come further down as we need info from the timepoint data
 
 #### (4) administrations ####
-original_subinfo <- read_csv(here(exp_info_path, "et_demographics.csv"))
-
-
-all_subjects_data <- read_csv(participant_file_path) %>%
-  select(sid, age, gender) %>%
-  rename(
-    "lab_subject_id" = "sid",
-    "sex" = "gender"
-  ) %>%
-  # two subjects did not have eyetracking data
-  filter(!(lab_subject_id %in% c("2014_09_10_97", "2014_07_29_06"))) %>%
-  mutate(
-    sex = factor(sex,
-      levels = c("Male", "Female", "NaN"),
-      labels = c("male", "female", "unspecified")
-    ),
-    lab_age = age,
-    lab_age_units = "years",
-    age = 12 * (ifelse(age == "NaN", NA, age))
-  ) %>% # converting age from years to months # 1659 entries
-  distinct() %>%
-  mutate(subject_id = row_number() - 1) %>% # 110 distinct subjects
-  left_join(select(original_subinfo, SID, exclude, english) %>%
-    mutate(lab_subject_id = SID))
-
 monitor_size <- full_dataset_path %>% # add in administration info
   list.files(full.names = T) %>% #  info from smi files
   pluck(1) %>%
@@ -172,6 +145,24 @@ sample_rate <- full_dataset_path %>%
   pluck(1) %>%
   extract_smi_info(sample_rate_string) %>%
   as.numeric()
+
+# every subject saw the 24 test trials of one list; four files hold no test trials
+raw_timepoint_data <- full_dataset_path %>%
+  list.files(full.names = T) %>%
+  map_df(process_smi_eyetracking_file, monitor_size, sample_rate)
+
+original_subinfo <- read_csv(here(exp_info_path, "et_demographics.csv")) %>%
+  mutate(lab_subject_id = fix_subject(str_replace(SID, "^2014_08_1-3$", "2014_08_01_03")))
+
+all_subjects_data <- original_subinfo %>%
+  filter(lab_subject_id %in% raw_timepoint_data$lab_subject_id) %>%
+  select(lab_subject_id, age, sex, exclude, exclusion.crit, english) %>%
+  mutate(
+    lab_age = age,
+    lab_age_units = "years",
+    age = 12 * age,
+    subject_id = row_number() - 1
+  )
 
 administration_data <- all_subjects_data %>% # create a data frame by adding above to subject info
   mutate(
@@ -221,12 +212,6 @@ aoi_info <- tibble(
 )
 
 #### (7) xy_timepoints ####
-# read in all 121 files
-# every subject participated in 24 trials (one of lists)
-raw_timepoint_data <- full_dataset_path %>%
-  list.files(full.names = T) %>%
-  map_df(process_smi_eyetracking_file, subid_name, monitor_size, sample_rate)
-
 timepoint_data <- raw_timepoint_data %>%
   mutate(
     xy_timepoint_id = row_number() - 1,
@@ -243,25 +228,21 @@ timepoint_data <- raw_timepoint_data %>%
 #### Do (3a) trials here, as the new schema wants unique trial ids per-administration
 
 # administrations are uniquely identifies by subjects, as every subject was only tested once
-# exclusions are here for future proofing, but the excluded subjects get filtered out during the import right now
 
 trials_table <- timepoint_data %>%
   distinct(lab_subject_id, lab_trial_id) %>%
   left_join(trial_types_data %>%
     distinct(lab_trial_id, trial_type_id)) %>%
-  left_join(original_subinfo %>%
-    select(lab_subject_id = SID, excluded = exclude, exclusion_reason = exclusion.crit)) %>%
+  left_join(all_subjects_data %>%
+    select(lab_subject_id, excluded = exclude, exclusion_reason = exclusion.crit)) %>%
   left_join(mega_trials_table %>%
     select(trial_type_id, original_order)) %>%
-  left_join(subjects_data %>% select(subject_id, lab_subject_id)) %>%
-  left_join(administration_data %>% select(subject_id, administration_id)) %>%
-  filter(!is.na(administration_id)) %>% # some of the children in the timepoints data are not in the participants list and thus not in administration_id
   select(trial_order = original_order, excluded, exclusion_reason, trial_type_id, lab_subject_id) %>%
   mutate(
     trial_id = row_number() - 1,
     trial_aux_data = NA,
-    excluded = replace_na(excluded, 0) == 1
-  ) # unexclude participants missing from demogs
+    excluded = excluded == 1
+  )
 
 
 xy_data <- timepoint_data %>% # merge in administration_id and trial_id
@@ -270,7 +251,6 @@ xy_data <- timepoint_data %>% # merge in administration_id and trial_id
   filter(!is.na(trial_id)) %>% # remove filler trials (4 per subject)
   left_join(subjects_data %>% select(subject_id, lab_subject_id)) %>%
   left_join(administration_data %>% select(subject_id, administration_id)) %>%
-  filter(!is.na(administration_id)) %>% # some of the children in the timepoints data are not in the participants list and thus not in administration_id
   select(xy_timepoint_id, x, y, t, administration_id, trial_id) ## RMS: note sure whether t is right here, but I removed t_norm
 
 xy_joined <- xy_data %>%

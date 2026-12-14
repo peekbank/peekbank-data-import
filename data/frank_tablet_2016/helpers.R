@@ -10,7 +10,7 @@ extract_smi_info <- function(file_path, parameter_name) {
 }
 
 zero_pad <- function(num) {
-  # helper functions to 0 pad subject_ids so they line up with those in eye.tracking.csv
+  # 0 pads subject ids in the demograhic data so they line up with the gaze file names
   ifelse(nchar(num) == 1, str_c("0", num), num)
 }
 
@@ -27,14 +27,12 @@ fix_subject <- function(sub_id) {
 }
 
 process_smi_eyetracking_file <- function(file_path,
-                                         subid_name,
                                          monitor_size,
                                          sample_rate,
                                          stimulus_coding = "stim_column") {
-  lab_subject_id <- extract_smi_info(
-    file_path,
-    subid_name
-  )
+  # the Subject field in some file headers has typos ("2014_7_29_1" in 2014_07_29_06)
+  # we thus take the filename as id source instead
+  lab_subject_id <- str_extract(basename(file_path), "^[^-]+")
 
   # get maximum x-y coordinates on screen
   screen_xy <- str_split(monitor_size, "x") %>%
@@ -78,9 +76,8 @@ process_smi_eyetracking_file <- function(file_path,
       Stimulus = Stimulus
     )
 
-  ## add lab_subject_id column (extracted from data file)
   data <- data %>%
-    mutate(lab_subject_id = fix_subject(lab_subject_id))
+    mutate(lab_subject_id = lab_subject_id)
 
   # if subject didn't do any real trials
   if (dim(data)[1] == 0) {
