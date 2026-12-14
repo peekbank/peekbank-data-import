@@ -46,6 +46,7 @@ The trials themselves are fine and usable in the context of the greater peekbank
 Fixed issues:
 subject 55 is missing CDI data
 subject 5 has duplicate (exactly the same) CDI data
+subject 54 is coded "Data_withdrawal" and is left out entirely
 
 ## 5. Importing ambiguity
 none

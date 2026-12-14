@@ -9,6 +9,9 @@ data_path <- init(dataset_name)
 data_raw <- read.csv(here(data_path, "Peekbank_LuchkinaWaxman_looking_data.csv"))
 names(data_raw) <- tolower(names(data_raw))
 
+# Subject_54 is coded "Data_withdrawal", so its data is not shared
+data_raw <- data_raw %>% filter(excluded. != "Data_withdrawal")
+
 wide.table <- data_raw %>%
   mutate(
     sex = gender,
