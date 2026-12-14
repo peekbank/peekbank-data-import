@@ -142,6 +142,23 @@ d_tidy$excluded <- case_when(
 d_tidy$exclusion_reason <- as.factor(d_tidy$exclusion_reason)
 levels(d_tidy$exclusion_reason) <- c(NA, "< 50% looking on trial", "no looking 1st target window (367-2333ms)", "no looking 2nd target window (4500-5967", "no pre-onset looking")
 
+# the lab's outcome notes exclude some of the children with coded trials, e.g. "good (excluded for too few trials)"
+child_exclusions <- read_csv(here(read_path, "Baumgartner2014_subjectData.csv"), col_select = c(subject = Subject, outcome = OUTCOME)) %>%
+  filter(str_detect(outcome, "exclud|not eligible|no usable")) %>%
+  summarise(outcome = paste(unique(outcome), collapse = "; "), .by = subject) # L30, L32 and L50 are listed twice
+
+d_tidy <- d_tidy %>%
+  left_join(child_exclusions, by = "subject") %>%
+  mutate(
+    excluded = excluded | !is.na(outcome),
+    exclusion_reason = case_when(
+      !is.na(outcome) & !is.na(exclusion_reason) ~ paste(outcome, exclusion_reason, sep = "; "),
+      !is.na(outcome) ~ outcome,
+      .default = as.character(exclusion_reason)
+    )
+  ) %>%
+  select(-outcome)
+
 
 d_tidy <- d_tidy %>%
   mutate(
@@ -208,7 +225,7 @@ d_trial_type_ids <- d_tidy %>%
       frame == "Canyoufindthe_" ~ "Can you find the "
     )
   ) %>%
-  mutate(full_phrase = paste0(target_label, "! ", frame_new, tolower(target_label), "?")) %>%
+  mutate(full_phrase = paste0(str_to_title(target_label), "! ", frame_new, target_label, "?")) %>%
   mutate(trial_type_id = seq(0, length(target_id) - 1))
 
 # joins

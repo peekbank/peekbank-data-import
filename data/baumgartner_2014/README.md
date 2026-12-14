@@ -20,6 +20,8 @@ Infants then tested in looking while listening paradigm on novel words and famil
 
 - All trials marked non-vanilla. All imported trials have double onset ("[Target]! [Carrier][Target]?"), so they're not standard single-onset LWL. Novel trials are additionally non-vanilla by nature.
 
+- Besides the lab's trial-level exclusion codes, children are excluded where the OUTCOME note in Baumgartner2014_subjectData.csv excludes them (e.g. "good (excluded for too few trials)", "good (no usable testNov trials)", "not eligible-language"; 12 of the 100 children with coded trials). The other 60 tested children have no coded trials, mostly "fussy".
+
 - point_of_disambiguation = 0 because the raw data is already re-centered to target onset (critonset) via datawiz.
 
 - CDI instrument type is "wgshort"  as per Baumgartner.
