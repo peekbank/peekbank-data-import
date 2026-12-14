@@ -241,6 +241,9 @@ subject_aux_data <- lang_exposures |>
 
 wide.table <- et_data_joined |>
   left_join(trial_info, by = join_by(MediaName == media_name)) |>
+  # trial_info gives this video the English label, but in BH17's data the same video is an English
+  # frame with a French target, like every other switched video whose name is English
+  mutate(target_label = if_else(MediaName == "Mouth R SW.AVI", "bouche", target_label)) |>
   left_join(exclusions, by = join_by(RecordingName == recording_name)) |>
   mutate(
     subject_id = glue("{StudioProjectName}_{study_id}"),

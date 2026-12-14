@@ -38,7 +38,10 @@ The Tobii export gives one gaze sample a y coordinate of -2147483648, the smalle
 
 Stimuli and trial properties in trial_info were coded off of the image/trial naming system. 
 
-There is no full_phrase data available. However, by looking at other datasets from that lab and asking people who worked with them, we conclude that the full phrases don't hurt the vanilla status of the trials (e.g. double word onset)
+Full phrases: the Schott et al. phrases ("Look! Find the …!") match their preprint, which recorded all stimuli in that frame. The Mix-14 data has no phrases. The appendix of the paper (Table A.1) calls the study "in a paradigm identical to Byers-Heinlein et al., 2017", but as nothing records the Mix-14 sentences themselves, we leave them empty.
+By looking at other datasets from that lab and asking people who worked with them, we conclude that the full phrases don't hurt the vanilla status of the trials (e.g. double word onset). Note though that BH17's French frame is "Regarde! Trouve le/la…", and its filler pair hand/bird differs in French gender (la main, l'oiseau).
+
+The Mix-14 videos are named like BH17's, in the frame's language, and BH17's data has Mouth_R_SW as an English frame with a French target, so we label "Mouth R SW.AVI" "bouche" (trial_info.csv says "mouth").
 
 Construction of trial_info file:
 (for schott)
