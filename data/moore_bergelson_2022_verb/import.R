@@ -68,7 +68,7 @@ wide.table.nalts <-
       find = "Find the _",
       can = "Can you see the _"
     ))[carrier],
-    full_phrase = str_replace(carrier_phrase, "_", target_image_name),
+    full_phrase = str_replace(carrier_phrase, "_", audio_name),
     point_of_disambiguation = 2500,
   ) %>%
   select(
