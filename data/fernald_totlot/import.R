@@ -93,6 +93,12 @@ ggplot(overall, aes(t, avg)) +
 
 
 
+# the age files flag an excluded child ("n") on only some of the child's rows
+d_tidy <- d_tidy %>%
+  group_by(age_group, subj) %>%
+  mutate(excluded = any(c(subjincluded, includeinfinalanalysis, includedinfinal) == "n", na.rm = TRUE)) %>%
+  ungroup()
+
 wide.table <- d_tidy %>%
   mutate(
     subject_id = subj,
@@ -105,12 +111,6 @@ wide.table <- d_tidy %>%
     target_side = ifelse(limage == target, "left", "right"),
     condition = group,
     vanilla_trial = !(condition %in% c("xfacil", "gated", "zteach", "new", "ylearn", "alearn", "learn", "losse")),
-    excluded = case_when(
-      includeinfinalanalysis == "n" ~ T,
-      includedinfinal == "n" ~ T,
-      subjincluded == "n" ~ T,
-      T ~ F
-    ),
     exclusion_reason = ifelse(excluded, "unspecified", NA),
     session_num = age_group,
     sample_rate = sampling_rate_hz,
