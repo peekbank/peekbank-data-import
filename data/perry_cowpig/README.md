@@ -23,7 +23,11 @@
         - “-” ~ “missing” (This entry means “away” in the language of iCoder. In practice, this can also correspond to multiple looking situations; e.g., child is turned away from the screen; very long blinks. All of these situations should correspond to the situation “missing”)
     - left/right locations were reversed to reflect the participant's perspective, because iCoder files encode left/ right from the perspective of the coder (who has a frontal view of the infant)
 
-146, 149, and 130 are participants that are included in the eyetracking data abut have no age in their cdi scores. As we require ages for cdi scores to be valid, we use the age median age of the other cdi entries as imputed scores (20 months in this case)
+The raw data folder `excluded_participants` holds children the lab excluded. We import the three with coded data (126, 133 and 167) and mark them as excluded (the files don't give a reason). The other two children here: 120 only exists as a raw coding file and was never exported to a coded .txt, and 130 is duplicate and already part of the final sample.
+
+cp131.txt gives its subject number as 31. We use 131, like the file name and the CDI file.
+
+The age of 130 (20 months) is only in the .vcx file. 126, 133, 146 and 149 have no age in the raw data. As we require ages for cdi scores to be valid, we use the median age of the other cdi entries for their scores (20 months in this case).
 
 Full phrases were not available in the data, the paper says the following about the structure (though this is not enough to reconstruct them on a trial level):
 Toddlers saw drawings of two familiar objects on the screen (e.g., a cow and pig) and heard

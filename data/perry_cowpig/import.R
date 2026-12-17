@@ -16,17 +16,21 @@ sampling_rate_ms <- 1000 / 30
 
 
 # read raw icoder files
-filepaths <- list.files(read_path, full.names = TRUE, pattern = ".txt")
+filepaths <- list.files(c(read_path, here(read_path, "excluded_participants")), full.names = TRUE, pattern = ".txt")
 
 # get header of first file in order to create hard code in column types (guessing fails)
 header <- read_delim(filepaths[1], delim = "\t", n_max = 1)
 
 # specify column types
 set_column_types <- paste0(rep("c", ncol(header)), collapse = "")
-d_raw <- map_df(filepaths, read_delim, delim = "\t", col_types = set_column_types) %>%
+d_raw <- map_df(set_names(filepaths), read_delim, delim = "\t", col_types = set_column_types, .id = "file") %>%
   mutate(administration_num = 0) %>%
   relocate(administration_num, .after = `Sub Num`) %>%
-  clean_names()
+  clean_names() %>%
+  mutate(
+    sub_num = if_else(sub_num == "31", "131", sub_num), # typo in cp131.txt
+    months = if_else(sub_num == "130", "20", months) # only in this child's .vcx file
+  )
 
 # remove any column with all NAs (these are columns
 # where there were variable names but no eye tracking data)
@@ -286,14 +290,11 @@ stimuli <- stimulus_table %>%
 trials <- d_tidy_final %>%
   mutate(trial_aux_data = NA) %>%
   mutate(
-    excluded = case_when(
-      is.na(prescreen_notes) | prescreen_notes == "All Good" ~ FALSE,
-      TRUE ~ TRUE
-    ),
     exclusion_reason = case_when(
-      is.na(prescreen_notes) | prescreen_notes == "All Good" ~ NA_character_,
-      TRUE ~ prescreen_notes
-    )
+      str_detect(file, "excluded_participants") ~ "excluded by the lab, reason not recorded",
+      prescreen_notes != "All Good" ~ prescreen_notes
+    ),
+    excluded = !is.na(exclusion_reason)
   ) %>%
   distinct(
     trial_id,
@@ -361,7 +362,7 @@ cdi_data <- list.files(here(read_path, "cdi"), full.names = TRUE, pattern = ".xl
   rename(subject_id = id, # the digest function expects this to be equal to the lab subject id
          rawscore = score
   ) %>%
-  # 146, 149, and 130 are participants that are included in the eyetracking data but have no age in their cdi scores - so we use the age median as imputed scores / 20 in this case
+  # 126, 133, 146 and 149 have no age in the raw data, so we use the median age (20 months) for their cdi scores
   mutate(age = replace_na(age, median(age, na.rm = TRUE)))
 
 
