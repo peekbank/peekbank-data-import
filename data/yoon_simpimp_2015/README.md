@@ -45,7 +45,7 @@ Control-double is plate with apple & orange versus plate with apple for phrases 
 
 
 ## 4. Importing decisions
-The import reads the raw SMI files in `old_data` and `new_data`. Gaze is the mean of the two eyes' POR, in the tracker's coordinates. (Note that the old_data / new_data split in raw files is not quite parallel to expt 1 / expt 2)
+The import reads the raw SMI files in `old_data` and `new_data`. Gaze is the mean of the two eyes' POR, in the tracker's coordinates. When the tracker lost one eye (see section 5), we use the other eye alone. (Note that the old_data / new_data split in raw files is not quite parallel to expt 1 / expt 2)
 
 Children come from the lab's log (`simpimp_et_log.csv`), adults are left out. Children without an age in the log are kept with an empty age.
 The log lists 140628-07 and 140702-13 with list L1, but their files and stimuli are L2.
@@ -86,7 +86,7 @@ It could be debated if the control-single trials count as "vanilla" -- the carri
 
 ## 5. Importing ambiguity
 
-Tracking failures are likely recorded as the coordinate (0, 0) rather than as missing, and we convert them to NA before computing AOIs.
+Tracking failures are likely recorded as the coordinate (0, 0) rather than as missing, separately for each eye. We leave out an eye at (0, 0), and the sample is NA when both are.
 Indicators that (0, 0) is a no-data code and not a gaze position:
 - in many samples one eye reports (0, 0) while the other reports a real position far from that (no real gaze could produce that)
 - (0, 0) appears orders of magnitude more often than nearby coordinates

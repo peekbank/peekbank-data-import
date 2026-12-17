@@ -17,7 +17,6 @@ data_path <- init(dataset_name)
 #### general parameters ####
 dataset_id <- 0
 subject_info <- "Participants_info_70sbj.xlsx"
-subject_final_list <- "50_subjects_paper.txt"
 stimulus_onset_info <- "Word_onset.txt"
 full_phrase_language <- "nor"
 possible_delims <- c("\t", ",")
@@ -48,11 +47,7 @@ df_dataset <- tibble(
 df_subjects_info <- read_excel(fs::path(exp_info_path, subject_info)) %>%
   select(lab_subject_id = ID, lab_age = age, Gender) %>%
   filter(!is.na(lab_subject_id)) %>%
-  filter(lab_subject_id != "Average") # has 70 -- not sure which of the various exclusions this applies
-# there's a final sample of 50 in paper after various exclusions (paper reports 84 total were tested)
-
-# read in the final 50 subjects that were used in the paper
-df_subjects_final <- read.csv(fs::path(exp_info_path, subject_final_list))
+  filter(lab_subject_id != "Average") # the paper's 50 planned and 20 additional children, see the README
 
 # delay id assignment until we can cross check what participants are also found in the trial data
 df_subjects <- df_subjects_info %>%
@@ -285,8 +280,6 @@ df_subjects <- df_subjects %>%
 #   (binocular) of 300 Hz and a screen resolution of 1920 × 1080 pixels."
 subject_list <- unique(trial_data$lab_subject_id)
 
-# Here we include all the subjects, even the ones that were excluded from the original paper
-# filter(.$lab_subject_id %in% df_subjects_final$final_subjects) %>% # filter out subjects not used in the final paper
 df_administrations <- df_subjects_info %>%
   left_join(df_subjects, by = "lab_subject_id") %>%
   filter(.$lab_subject_id %in% subject_list) %>% # filter out subjects that were not included in the trial data
@@ -373,13 +366,6 @@ df_trial_types <- df_trial_info %>%
 
 #### (6) Trials table ####
 
-# reasons not apparent from the raw data
-excluded_participants <- tibble(
-  lab_subject_id = setdiff(df_subjects_info$lab_subject_id, df_subjects_final$final_subjects),
-  excluded = TRUE,
-  exclusion_reason = "excluded participant"
-)
-
 # confirmed that to one participate only see one type of trial once
 # most participants saw 32 trials with 32 words
 # Some subjects, such as OS_007 has only 17 trials, OS_050 has only 14 trials,
@@ -392,9 +378,9 @@ df_trials <- trial_data %>%
   distinct(lab_subject_id, target, target_side) %>%
   left_join(df_trial_info, by = c("target", "target_side")) %>%
   select(lab_subject_id, target, target_side, trial_type_id) %>%
-  left_join(excluded_participants, by = c("lab_subject_id")) %>%
-  mutate(excluded = replace_na(excluded, FALSE)) %>%
   mutate(
+    excluded = FALSE,
+    exclusion_reason = NA,
     trial_id = seq(0, length(.$lab_subject_id) - 1),
     trial_order = seq(0, length(.$lab_subject_id) - 1),
     trial_aux_data = NA

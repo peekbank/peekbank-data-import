@@ -263,7 +263,8 @@ wide.table <- et_data_joined |>
       Target == "R" ~ "right"
     ),
     # condition
-    # vanilla_trial
+    # "la main" / "l'oiseau": the French article could potentially give the target away
+    vanilla_trial = vanilla_trial & target_label != "main",
     # excluded
     # exclusion_reason
     session_num = 1, # no repeat admins
@@ -276,6 +277,9 @@ wide.table <- et_data_joined |>
     target_stimulus_image_path = ifelse(StudioProjectName == "Mix-14" & target_image %in% c("dog", "mouth", "book", "door", "cookie", "foot"), paste0("stimuli/", target_image, ".png"), NA),
     target_image_description = target_image,
     target_image_description_source = "experiment documentation",
+    # TODO: in French trials this gives the distractor its English name, but
+    # nearest_cdi_items() looks a trial's words up on forms in the trial's
+    # language, so these need their French name (livre for book, ...)
     distractor_stimulus_label_original = distractor_image,
     distractor_stimulus_label_english = distractor_image,
     distractor_stimulus_novelty = "familiar",

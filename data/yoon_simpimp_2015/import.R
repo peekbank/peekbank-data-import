@@ -9,16 +9,24 @@ data_path <- init(dataset_name)
 
 eyetracking_path <- here(data_path, "eyetracking")
 
-# SMI sample files: gaze is the mean of both eyes' POR, in the tracker's coordinates,
-# and every sample belongs to the stimulus whose message came last before it
+# SMI sample files: gaze is the mean of both eyes' POR (or the one tracked eye), in the tracker's
+# coordinates, and every sample belongs to the stimulus whose message came last before it
 read_smi <- function(file) {
   d <- read_tsv(file, comment = "##", col_types = cols(.default = "c")) |> clean_names()
   samples <- d |>
     filter(type == "SMP") |>
+    mutate(
+      across(c(time, contains("_por_")), as.numeric),
+      # (0, 0) is this tracker's no-data code for an eye, not a gaze position - see the README
+      l_lost = l_por_x_px == 0 & l_por_y_px == 0,
+      r_lost = r_por_x_px == 0 & r_por_y_px == 0,
+      across(starts_with("l_por_"), ~ if_else(l_lost, NA, .x)),
+      across(starts_with("r_por_"), ~ if_else(r_lost, NA, .x))
+    ) |>
     transmute(
-      t = as.numeric(time) / 1000,
-      x = (as.numeric(l_por_x_px) + as.numeric(r_por_x_px)) / 2,
-      y = (as.numeric(l_por_y_px) + as.numeric(r_por_y_px)) / 2
+      t = time / 1000,
+      x = coalesce((l_por_x_px + r_por_x_px) / 2, l_por_x_px, r_por_x_px),
+      y = coalesce((l_por_y_px + r_por_y_px) / 2, l_por_y_px, r_por_y_px)
     )
   # the message text sits in the fourth column, whatever that column is named
   messages <- d |>
@@ -48,9 +56,7 @@ stimulus_mapping <- read_csv(here(data_path, "stimuli_mapping.csv")) |> clean_na
 
 
 combined_data <- gaze_data |>
-  inner_join(exclusion_data, by = "subid") |>
-  # (0, 0) is this tracker's no-data code, not a gaze position - see the README
-  mutate(across(c(x, y), ~ if_else(x == 0 & y == 0, NA_real_, .x)))
+  inner_join(exclusion_data, by = "subid")
 
 if (nrow(combined_data) == 0) {
   stop("Exclusion data join produced zero rows - check that subid columns match")

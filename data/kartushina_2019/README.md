@@ -30,6 +30,8 @@ For the purposes of peekbank, the repeat trials do not present a problem, so we 
 
 There is also a subset of participants that saw less trials, but we also include these.
 
+We got a preexcluded subsample. The lab's participant file lists 70 children: the 50 of the paper's planned analyses (`50_subjects_paper.txt`, `Session` 1) and 20 more (`Session` 2) who did the study after a task for a different study.
+
 
 The original stimuli provided by the authors include some image pairs presented to the participants. We have used a shell script using imagemagick to split them up into their separate parts.
 If the split needs to be changed (crop, filetype, etc.), edit the script in this directory and run
