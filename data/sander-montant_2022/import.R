@@ -125,11 +125,6 @@ et_data_fixed <- et_data |>
     ),
     RecordingName = case_when(
       RecordingName == "Mix_20_S50" & StudioTestName == "E1" ~ "Mix_20_S49",
-      # NOTE: THE FOLLOWING LINE IS SPECULATIVE AND *NOT* DOCUMENTED IN THE ORIGINAL CODE
-      #       (in either montat_2022 or perez_2024); it is known that "Mix_14_S07" was
-      #       attached to two different recordings, and we assumed the first recording
-      #       was in fact the missing Mix_14_S06.
-      RecordingName == "Mix_14_S07" & RecordingDate == "6/30/2012" ~ "Mix_14_S06",
       .default = RecordingName
     )
   ) |>
@@ -138,7 +133,9 @@ et_data_fixed <- et_data |>
     !str_detect(MediaName, "[Aa]ttention"),
     !str_detect(MediaName, "[Gg]etter"),
     !is.na(MediaName),
-    is.na(StudioEvent) | StudioEvent == "" # filter out MovieStart/MovieEnd event rows
+    is.na(StudioEvent) | StudioEvent == "", # filter out MovieStart/MovieEnd event rows
+    # failed first recording of this child, repeated the next day, see the README
+    !(RecordingName == "Mix_14_S07" & RecordingDate == "6/30/2012")
   ) |>
   mutate(StudioProjectName = str_replace(StudioProjectName, "_", "-")) |>
   group_by(RecordingName) |>
@@ -155,7 +152,7 @@ et_data_joined <- et_data_fixed |>
     by = join_by(RecordingName == recording_name),
     relationship = "many-to-one"
   ) |>
-  # there are 6 mismatched trials:
+  # there are 23 mismatched trials:
   # - "Livre R FR.AVI" occurring in trial 17
   # - "Bouch R SW.AVI" occurring in trial 12
   # we exclude these trials

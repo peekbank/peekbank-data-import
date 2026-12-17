@@ -27,7 +27,9 @@ Stimuli images are imported only for the unpub dataset (as with BH17).
 Stimuli are in principle available for S+22, but the OSF is still private.
 
 We included importing decisions from the [processing script](https://osf.io/2ysab), including the renaming of projects and media names, as well as one participant relabelling.
-There was an additional participant that had two sets of trials; we assumed these data were actually from two participants and made a guess that the first set of data was from a participant (previously thought to be) missing data.
+Mix-14 S07 has two recordings, from 2012-06-30 and 2012-07-01. We only import the second one. The first looks like a failed attempt.
+
+The lab's demographic files list 125 children for the two studies. Three of them have no recording and so are not in our data: CogMisp-24 S36 (marked as a testing error), Mix-14 S03 and Mix-14 S06.
 
 Some trials also had a media name--trial order pairing that was not in the trial specification from the paper. 
 We excluded these as potential errors.
